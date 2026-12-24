@@ -1,0 +1,24 @@
+@use '@/styles/variables' as *;
+
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem;
+  border-radius: $radius-card;
+  border: 1px solid $color-border-soft;
+  background-color: #fff;
+  box-shadow: $shadow-card;
+
+  @media (min-width: 640px) {
+    padding: 1.25rem;
+  }
+}
+
+.discountBadge {
+  border-radius: 9999px;
+  background-color: $color-gold;
+  padding: 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: $color-ink;
+}

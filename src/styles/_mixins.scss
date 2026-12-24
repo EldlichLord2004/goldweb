@@ -1,0 +1,28 @@
+@mixin gold-corner-accent($size: 24%, $radius: 12px, $color: #ffc400) {
+  position: relative;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    width: $size;
+    height: $size;
+    pointer-events: none;
+  }
+
+  &::before {
+    top: 0;
+    left: 0;
+    border-top: 2px solid $color;
+    border-left: 2px solid $color;
+    border-top-left-radius: $radius;
+  }
+
+  &::after {
+    right: 0;
+    bottom: 0;
+    border-right: 2px solid $color;
+    border-bottom: 2px solid $color;
+    border-bottom-right-radius: $radius;
+  }
+}

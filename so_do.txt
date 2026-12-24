@@ -1,0 +1,86 @@
+goldweb/
+├── public/
+│   ├── favicon.png
+│   └── showcase/
+│       ├── gold-cuff.webp
+│       ├── gold-hoops.webp
+│       └── pendant-necklace.webp
+├── src/
+│   ├── types/                         # Định nghĩa TypeScript interfaces (chuẩn hóa schema với Backend)
+│   │   ├── product.types.ts
+│   │   ├── goldPrice.types.ts
+│   │   ├── cart.types.ts
+│   │   └── career.types.ts
+│   │
+│   ├── services/                      # Tầng giao tiếp API (hiện trả về mock, sau này chỉ sửa file này)
+│   │   ├── apiClient.ts               # Wrapper cho fetch/axios, gắn baseURL & token
+│   │   ├── productService.ts          # Lấy danh sách SP, tìm kiếm, chi tiết SP, SP giảm giá
+│   │   ├── goldPriceService.ts        # Lấy bảng giá vàng theo ngày / live quote
+│   │   └── careerService.ts           # Submit hồ sơ ứng tuyển (FormData + file CV)
+│   │
+│   ├── data/                          # Dữ liệu mẫu tách khỏi UI (sẽ bỏ hoặc dùng làm fallback khi có BE)
+│   │   ├── products.mock.ts
+│   │   ├── showcase.mock.ts
+│   │   └── goldPrices.mock.ts
+│   │
+│   ├── context/                       # Quản lý State toàn cục (Giỏ hàng, Modal...)
+│   │   └── CartContext.tsx
+│   │
+│   ├── hooks/                         # Custom React Hooks
+│   │   ├── useCountdown.ts
+│   │   └── useProducts.ts             # Hook gọi productService (loading, error, data)
+│   │
+│   ├── styles/                        # SCSS + Tailwind v4
+│   │   ├── _variables.scss            # Biến màu sắc, spacing, breakpoint dùng chung trong SCSS
+│   │   ├── _mixins.scss               # Mixin responsive, glassmorphism, card shadow...
+│   │   ├── tailwind.css               # File Tailwind v4 (@import 'tailwindcss'; + @theme)
+│   │   └── main.scss                  # Global SCSS import variables, mixins và custom classes
+│   │
+│   ├── components/
+│   │   ├── common/                    # UI dùng chung toàn app
+│   │   │   ├── Brand.tsx
+│   │   │   ├── Icon.tsx
+│   │   │   ├── Placeholder.tsx
+│   │   │   ├── SectionHeading.tsx
+│   │   │   └── Modal.tsx
+│   │   └── layout/                    # Bố cục trang
+│   │       ├── Header.tsx
+│   │       ├── Footer.tsx
+│   │       ├── GeometricBg.tsx
+│   │       └── MainLayout.tsx
+│   │
+│   ├── features/                      # Các module nghiệp vụ bán vàng
+│   │   ├── hero/
+│   │   │   ├── HeroCarousel.tsx
+│   │   │   └── CollectionHighlights.tsx
+│   │   ├── showcase/
+│   │   │   ├── JewelryShowcase.tsx
+│   │   │   └── JewelryShowcase.module.scss
+│   │   ├── products/
+│   │   │   ├── ProductCard.tsx
+│   │   │   ├── ProductCard.module.scss
+│   │   │   ├── ProductCategories.tsx
+│   │   │   ├── DiscountSection.tsx
+│   │   │   ├── CountdownTimer.tsx
+│   │   │   └── ProductSearch.tsx
+│   │   ├── gold-prices/
+│   │   │   └── GoldPriceSection.tsx
+│   │   ├── editorial/
+│   │   │   ├── EditorialSection.tsx
+│   │   │   └── BlogSection.tsx
+│   │   ├── cart/
+│   │   │   └── CartDialog.tsx
+│   │   └── careers/
+│   │       ├── ApplicationForm.tsx
+│   │       └── careers.config.ts
+│   │
+│   ├── pages/                         # Các trang hoàn chỉnh
+│   │   ├── HomePage.tsx
+│   │   └── CareersPage.tsx
+│   │
+│   ├── App.tsx
+│   └── main.tsx
+├── index.html
+├── package.json
+├── tsconfig.json
+└── vite.config.ts

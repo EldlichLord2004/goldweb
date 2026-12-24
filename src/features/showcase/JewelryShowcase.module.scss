@@ -1,0 +1,53 @@
+@use '@/styles/variables' as *;
+
+.panel {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: $radius-card;
+  background-color: #24221c;
+  color: #fff;
+  min-height: 10rem;
+  transition: flex-grow 0.5s ease, min-height 0.5s ease;
+
+  @media (min-width: 768px) {
+    flex-basis: 0;
+    flex-grow: 1;
+    min-height: 0;
+  }
+
+  &.expanded {
+    min-height: 20rem;
+
+    @media (min-width: 768px) {
+      flex-grow: 2.45;
+      min-height: 0;
+    }
+  }
+}
+
+.detailsWrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.5s ease;
+
+  .expanded & {
+    grid-template-rows: 1fr;
+  }
+}
+
+.detailsInner {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+
+  .expanded & {
+    opacity: 1;
+    transition: opacity 0.4s ease 0.1s;
+  }
+}
