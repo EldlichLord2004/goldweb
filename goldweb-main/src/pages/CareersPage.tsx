@@ -1,68 +1,84 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Modal } from '@/components/common/Modal';
 import { Footer } from '@/components/layout/Footer';
 import { CONTAINER_WRAP, GOLD_BUTTON_CLASS, Header } from '@/components/layout/Header';
+import { careerService, type JobItem } from '@/services/careerService';
 import type { CareerSubmissionPayload } from '@/types/career.types';
 
-const AVAILABILITIES = ['Toàn thời gian', 'Bán thời gian', 'Linh hoạt theo ca'] as const;
-type Availability = (typeof AVAILABILITIES)[number];
-
-interface Job {
-  id: string;
-  title: string;
-  description: string;
-  availability: Availability[];
-}
-
-const JOBS: Job[] = [
-  {
-    id: 'sales-consultant',
-    title: 'Tư vấn bán hàng trang sức',
-    description:
-      'Tư vấn sản phẩm, hỗ trợ khách hàng lựa chọn trang sức phù hợp và chăm sóc khách hàng tại cửa hàng.',
-    availability: ['Toàn thời gian', 'Bán thời gian'],
-  },
-  {
-    id: 'customer-care',
-    title: 'Chăm sóc khách hàng',
-    description:
-      'Tiếp nhận câu hỏi, hỗ trợ khách hàng về sản phẩm và dịch vụ, đồng thời duy trì trải nghiệm mua sắm chu đáo.',
-    availability: ['Toàn thời gian', 'Linh hoạt theo ca'],
-  },
-  {
-    id: 'jewelry-crafts',
-    title: 'Thiết kế & Chế tác kim hoàn',
-    description:
-      'Tham gia thiết kế, gia công và hoàn thiện sản phẩm trang sức với sự tỉ mỉ và tinh thần trách nhiệm.',
-    availability: ['Toàn thời gian', 'Linh hoạt theo ca'],
-  },
-  {
-    id: 'store-manager',
-    title: 'Quản lý cửa hàng',
-    description:
-      'Điều phối hoạt động cửa hàng, hỗ trợ đội ngũ và đảm bảo chất lượng phục vụ khách hàng mỗi ngày.',
-    availability: ['Toàn thời gian'],
-  },
-];
+const AUTO_SYNC_INTERVAL_MS = 10_000;
 
 const FILE_ACCEPT =
   '.jpg,.jpeg,.doc,.docx,.pdf,image/jpeg,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf';
 
 interface ApplicationReview extends CareerSubmissionPayload {
   jobId: string;
+  cvFile: File | null;
 }
 
 export function CareersPage() {
+  const [jobs, setJobs] = useState<JobItem[]>([]);
+  const [loadingJobs, setLoadingJobs] = useState(true);
+  const [jobsError, setJobsError] = useState('');
+
   const [selectedRole, setSelectedRole] = useState('all');
-  const [selectedAvailability, setSelectedAvailability] = useState<Availability[]>([]);
+  const [selectedAvailability, setSelectedAvailability] = useState<string[]>([]);
   const [expandedJobId, setExpandedJobId] = useState<string | null>(null);
   const [review, setReview] = useState<ApplicationReview | null>(null);
   const [fileError, setFileError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [submitted, setSubmitted] = useState(false);
+
+  const loadJobs = useCallback(async (silent = false) => {
+    if (!silent) {
+      setLoadingJobs(true);
+      setJobsError('');
+    }
+
+    try {
+      const data = await careerService.getJobs();
+      setJobs((prev) => (JSON.stringify(prev) === JSON.stringify(data) ? prev : data));
+      if (silent) setJobsError('');
+    } catch (err) {
+      if (!silent) {
+        setJobsError(
+          err instanceof Error ? err.message : 'Không thể tải danh sách công việc từ Google Sheet.',
+        );
+      } else {
+        console.warn('Đồng bộ ngầm danh sách việc làm thất bại:', err);
+      }
+    } finally {
+      if (!silent) {
+        setLoadingJobs(false);
+      }
+    }
+  }, []);
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, []);
+    void loadJobs(false);
+
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void loadJobs(true);
+      }
+    }, AUTO_SYNC_INTERVAL_MS);
+
+    const handleFocusOrVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void loadJobs(true);
+      }
+    };
+
+    window.addEventListener('focus', handleFocusOrVisible);
+    document.addEventListener('visibilitychange', handleFocusOrVisible);
+
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', handleFocusOrVisible);
+      document.removeEventListener('visibilitychange', handleFocusOrVisible);
+    };
+  }, [loadJobs]);
 
   useEffect(() => {
     if (!expandedJobId) return;
@@ -78,7 +94,13 @@ export function CareersPage() {
     window.scrollTo({ top: targetScrollTop, behavior: 'smooth' });
   }, [expandedJobId]);
 
-  const filteredJobs = JOBS.filter((job) => {
+  const availableShifts = useMemo(() => {
+    const set = new Set<string>();
+    jobs.forEach((job) => job.availability.forEach((item) => set.add(item)));
+    return Array.from(set);
+  }, [jobs]);
+
+  const filteredJobs = jobs.filter((job) => {
     const matchesRole = selectedRole === 'all' || job.title === selectedRole;
     const matchesAvailability =
       selectedAvailability.length === 0 ||
@@ -86,7 +108,7 @@ export function CareersPage() {
     return matchesRole && matchesAvailability;
   });
 
-  const toggleAvailability = (availability: Availability) => {
+  const toggleAvailability = (availability: string) => {
     setSelectedAvailability((current) =>
       current.includes(availability)
         ? current.filter((item) => item !== availability)
@@ -94,12 +116,14 @@ export function CareersPage() {
     );
   };
 
-  const handleReview = (event: FormEvent<HTMLFormElement>, job: Job) => {
+  const handleReview = (event: FormEvent<HTMLFormElement>, job: JobItem) => {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
     const cv = data.get('cv');
+    const cvFile = cv instanceof File && cv.size > 0 ? cv : null;
 
+    setSubmitError('');
     setReview({
       jobId: job.id,
       fullName: String(data.get('fullName') ?? '').trim(),
@@ -107,8 +131,37 @@ export function CareersPage() {
       email: String(data.get('email') ?? '').trim(),
       role: job.title,
       availability: String(data.get('availability') ?? ''),
-      cvFileName: cv instanceof File && cv.size > 0 ? cv.name : 'Không đính kèm',
+      cvFileName: cvFile ? cvFile.name : 'Không đính kèm',
+      cvFile,
     });
+  };
+
+  const handleConfirmSubmit = async () => {
+    if (!review || submitting) return;
+
+    setSubmitting(true);
+    setSubmitError('');
+    try {
+      await careerService.submitApplication({
+        fullName: review.fullName,
+        phone: review.phone,
+        email: review.email,
+        role: review.role,
+        availability: review.availability,
+        cvFileName: review.cvFileName,
+        cvFile: review.cvFile,
+      });
+
+      setExpandedJobId(null);
+      setReview(null);
+      setSubmitted(true);
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error ? err.message : 'Có lỗi xảy ra khi gửi hồ sơ. Vui lòng thử lại.',
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const visibleJobs = filteredJobs.map((job) => (
@@ -296,10 +349,11 @@ export function CareersPage() {
               id="job-role-filter"
               value={selectedRole}
               onChange={(event) => setSelectedRole(event.target.value)}
-              className="min-h-11 w-full rounded-lg border border-[#c9c1b2] bg-white px-3 text-sm outline-none focus:border-[#b88b19] focus:ring-2 focus:ring-[#b88b19]/20"
+              disabled={loadingJobs}
+              className="min-h-11 w-full rounded-lg border border-[#c9c1b2] bg-white px-3 text-sm outline-none focus:border-[#b88b19] focus:ring-2 focus:ring-[#b88b19]/20 disabled:opacity-60"
             >
               <option value="all">Tất cả vị trí</option>
-              {JOBS.map((job) => (
+              {jobs.map((job) => (
                 <option key={job.id} value={job.title}>
                   {job.title}
                 </option>
@@ -307,39 +361,71 @@ export function CareersPage() {
             </select>
           </div>
 
-          <fieldset className="mt-5">
-            <legend className="mb-2 text-sm font-medium">Thời Gian Làm Việc</legend>
-            <div className="grid gap-2">
-              {AVAILABILITIES.map((availability) => (
-                <label
-                  key={availability}
-                  className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm hover:bg-[#e9dfc9]"
-                >
-                  <input
-                    type="checkbox"
-                    checked={selectedAvailability.includes(availability)}
-                    onChange={() => toggleAvailability(availability)}
-                    className="size-4 accent-[#8a6500]"
-                  />
-                  {availability}
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          {availableShifts.length > 0 && (
+            <fieldset className="mt-5">
+              <legend className="mb-2 text-sm font-medium">Thời Gian Làm Việc</legend>
+              <div className="grid gap-2">
+                {availableShifts.map((availability) => (
+                  <label
+                    key={availability}
+                    className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm hover:bg-[#e9dfc9]"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selectedAvailability.includes(availability)}
+                      onChange={() => toggleAvailability(availability)}
+                      className="size-4 accent-[#8a6500]"
+                    />
+                    {availability}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
 
           <p className="mt-5 border-t border-[#d7cbb4] pt-4 text-sm text-muted">
-            Tìm thấy {filteredJobs.length} vị trí phù hợp
+            {loadingJobs
+              ? 'Đang tải dữ liệu...'
+              : `Tìm thấy ${filteredJobs.length} vị trí phù hợp`}
           </p>
         </aside>
 
         <section aria-label="Danh sách công việc" className="min-w-0 space-y-5">
-          {filteredJobs.length > 0 ? (
+          {loadingJobs ? (
+            <div className="space-y-4">
+              {[1, 2, 3].map((n) => (
+                <div
+                  key={n}
+                  className="h-32 animate-pulse rounded-2xl border border-[#e5dccb] bg-white p-5"
+                >
+                  <div className="h-6 w-1/3 rounded bg-[#efeadd]" />
+                  <div className="mt-3 h-4 w-2/3 rounded bg-[#f4f0e6]" />
+                </div>
+              ))}
+            </div>
+          ) : jobsError ? (
+            <div className="rounded-2xl border border-[#e8c6c2] bg-white p-8 text-center">
+              <h2 className="text-lg font-semibold text-[#8f281b]">
+                Không tải được danh sách việc làm
+              </h2>
+              <p className="mt-2 text-sm text-muted">{jobsError}</p>
+              <button
+                type="button"
+                onClick={() => void loadJobs(false)}
+                className={`${GOLD_BUTTON_CLASS} mt-4`}
+              >
+                Thử lại
+              </button>
+            </div>
+          ) : filteredJobs.length > 0 ? (
             visibleJobs
           ) : (
             <div className="rounded-2xl border border-dashed border-[#c9c1b2] bg-white p-8 text-center">
               <h2 className="text-lg font-semibold">Chưa tìm thấy công việc phù hợp</h2>
               <p className="mt-2 text-sm text-muted">
-                Hãy thử thay đổi bộ lọc vị trí hoặc thời gian làm việc.
+                {jobs.length === 0
+                  ? 'Hiện tại cửa hàng chưa có vị trí nào đang mở tuyển.'
+                  : 'Hãy thử thay đổi bộ lọc vị trí hoặc thời gian làm việc.'}
               </p>
             </div>
           )}
@@ -351,7 +437,9 @@ export function CareersPage() {
       <Modal
         open={review !== null}
         title="Xác nhận hồ sơ ứng tuyển"
-        onClose={() => setReview(null)}
+        onClose={() => {
+          if (!submitting) setReview(null);
+        }}
       >
         {review && (
           <div>
@@ -373,35 +461,40 @@ export function CareersPage() {
                 </div>
               ))}
             </dl>
+
+            {submitError && (
+              <p role="alert" className="mt-3 rounded-lg bg-[#fdf2f2] p-3 text-sm text-[#8f281b]">
+                {submitError}
+              </p>
+            )}
+
             <div className="mt-5 flex flex-wrap justify-end gap-3">
               <button
                 type="button"
-                className="inline-flex min-h-11 items-center justify-center rounded-md border border-[#a8a196] px-4 text-sm font-medium hover:bg-[#faf5e6]"
+                disabled={submitting}
+                className="inline-flex min-h-11 items-center justify-center rounded-md border border-[#a8a196] px-4 text-sm font-medium hover:bg-[#faf5e6] disabled:opacity-50"
                 onClick={() => setReview(null)}
               >
                 Sửa lại hồ sơ
               </button>
               <button
                 type="button"
-                className={GOLD_BUTTON_CLASS}
-                onClick={() => {
-                  setExpandedJobId(null);
-                  setReview(null);
-                  setSubmitted(true);
-                }}
+                disabled={submitting}
+                className={`${GOLD_BUTTON_CLASS} disabled:opacity-60`}
+                onClick={() => void handleConfirmSubmit()}
               >
-                Gửi
+                {submitting ? 'Đang gửi...' : 'Gửi'}
               </button>
             </div>
           </div>
         )}
       </Modal>
 
-      <Modal open={submitted} title="Đã xác nhận hồ sơ" onClose={() => setSubmitted(false)}>
+      <Modal open={submitted} title="Đã gửi hồ sơ thành công" onClose={() => setSubmitted(false)}>
         <div className="space-y-5">
           <p role="status" className="text-sm leading-relaxed text-muted">
-            Hồ sơ đã được xác nhận trong bản xem trước. Chức năng lưu và tổng hợp hồ sơ vào Excel sẽ
-            được kết nối sau.
+            Cảm ơn bạn đã ứng tuyển tại Kim Thành 1. Hồ sơ của bạn đã được lưu lại và bộ phận nhân sự
+            sẽ liên hệ với bạn sớm nhất.
           </p>
           <button
             type="button"
