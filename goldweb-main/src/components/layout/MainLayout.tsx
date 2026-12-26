@@ -8,24 +8,24 @@ interface MainLayoutProps {
   heroSlot: ReactNode;
   children: ReactNode;
   onSelectProduct: (product: Product) => void;
-  onOpenCart: () => void;
+  showHeaderBanner?: boolean;
 }
 
 export function MainLayout({
   heroSlot,
   children,
   onSelectProduct,
-  onOpenCart,
+  showHeaderBanner = true,
 }: MainLayoutProps) {
   return (
     <div id="top" className="bg-white text-ink">
+      <Header onSelectProduct={onSelectProduct} showBanner={showHeaderBanner} />
       <div className="relative isolate bg-[#17201f] text-white">
         <GeometricBg />
-        <Header onSelectProduct={onSelectProduct} onOpenCart={onOpenCart} />
         {heroSlot}
       </div>
 
-      <main className="relative pb-16 sm:pb-[8vw]">{children}</main>
+      <main className="relative pb-28 sm:pb-24">{children}</main>
 
       <Footer />
     </div>

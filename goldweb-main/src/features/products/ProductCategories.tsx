@@ -43,7 +43,7 @@ export function ProductCategories({
   return (
     <section
       id="products"
-      className={`${CONTAINER_WRAP} mt-14 scroll-mt-6 sm:mt-[6.5vw]`}
+      className={`${CONTAINER_WRAP} mt-14 scroll-mt-56 sm:mt-[6.5vw] lg:scroll-mt-48`}
       aria-label="Sản phẩm theo danh mục"
     >
       <SectionHeading title="Danh mục sản phẩm" />

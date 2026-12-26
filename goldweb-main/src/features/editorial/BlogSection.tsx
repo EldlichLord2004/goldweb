@@ -12,7 +12,7 @@ export function BlogSection({
   return (
     <section
       id="articles"
-      className={`${CONTAINER_WRAP} mt-14 sm:mt-[7vw]`}
+      className={`${CONTAINER_WRAP} mt-14 scroll-mt-56 sm:mt-[7vw] lg:scroll-mt-48`}
       aria-label="Tin tức và cẩm nang"
     >
       <SectionHeading title="Tin tức & Cẩm nang" />

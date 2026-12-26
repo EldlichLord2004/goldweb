@@ -42,13 +42,16 @@ export function HomePage() {
     <MainLayout
       heroSlot={<HeroCarousel />}
       onSelectProduct={openProductModal}
-      onOpenCart={() => setCartOpen(true)}
     >
       <CollectionHighlights />
 
       <DiscountSection onOpenDetail={openProductModal} />
 
-      <EditorialSection id="about" title="Về chúng tôi" spacing="mt-14 scroll-mt-6 sm:mt-[7vw]">
+      <EditorialSection
+        id="about"
+        title="Về chúng tôi"
+        spacing="mt-14 scroll-mt-56 sm:mt-[7vw] lg:scroll-mt-48"
+      >
         <p className="mt-3 max-w-[28rem] text-sm leading-relaxed text-muted sm:text-base">
           Bộ sưu tập của chúng tôi quy tụ các mẫu vòng tay, dây chuyền và bông tai vàng chuẩn tuổi.
           Khám phá từ những thiết kế tối giản đeo hằng ngày đến các tuyệt tác nổi bật cho dịp trọng
