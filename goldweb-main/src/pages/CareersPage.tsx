@@ -327,11 +327,11 @@ export function CareersPage() {
   ));
 
   return (
-    <div className="min-h-screen bg-[#faf8f2] text-ink">
+    <div className="flex min-h-screen flex-col bg-[#faf8f2] text-ink">
       <Header onSelectProduct={() => window.location.assign('/products')} showBanner={false} />
 
       <main
-        className={`${CONTAINER_WRAP} grid items-start gap-6 py-7 pb-28 sm:py-9 sm:pb-24 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8`}
+        className={`${CONTAINER_WRAP} grid items-start gap-6 py-7 flex-1 pb-12 sm:py-9 sm:pb-16 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8`}
       >
         <aside className="rounded-2xl border border-[#e5dccb] bg-[#f4efe2] p-5 lg:sticky lg:top-20 lg:self-start">
           <div>

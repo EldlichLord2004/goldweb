@@ -18,14 +18,14 @@ export function MainLayout({
   showHeaderBanner = true,
 }: MainLayoutProps) {
   return (
-    <div id="top" className="bg-white text-ink">
+    <div id="top" className="flex min-h-screen flex-col bg-white text-ink">
       <Header onSelectProduct={onSelectProduct} showBanner={showHeaderBanner} />
       <div className="relative isolate bg-[#17201f] text-white">
         <GeometricBg />
         {heroSlot}
       </div>
 
-      <main className="relative pb-28 sm:pb-24">{children}</main>
+      <main className="relative flex-1 pb-12 sm:pb-16">{children}</main>
 
       <Footer />
     </div>

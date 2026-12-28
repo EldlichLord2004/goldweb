@@ -61,7 +61,7 @@ export function Footer() {
     <>
       <footer
         id="contact"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#587367] bg-[#05271f] px-4 py-1 text-white shadow-[0_-4px_16px_#0000001a] sm:px-6 sm:py-1"
+        className="border-t border-[#587367] bg-[#05271f] px-4 py-4 text-white sm:px-6"
       >
         <div className="mx-auto max-w-[1440px] space-y-0 text-center text-sm leading-5">
           <p>
