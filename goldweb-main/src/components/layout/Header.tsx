@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Icon } from '@/components/common/Icon';
 import { Modal } from '@/components/common/Modal';
 import { ProductSearch } from '@/features/products/ProductSearch';
@@ -12,6 +12,20 @@ export const GOLD_BUTTON_CLASS =
 const DEVELOPMENT_NOTICE =
   'Tính năng này đang được phát triển, rất xin lỗi quý khách vì sự bất tiện này';
 
+const NAV_ITEMS = [
+  { label: 'Trang Chủ', href: '/' },
+  { label: 'Sản Phẩm - Dịch Vụ', href: '/products' },
+  { label: 'Tin Tức', href: null },
+  { label: 'Về Chúng Tôi', href: '/about' },
+  { label: 'Tuyển Dụng', href: '/careers', id: 'careers-link' },
+  { label: 'Liên Hệ', href: '/contact' },
+] as const;
+
+function getCurrentRoute() {
+  if (window.location.hash === '#apply') return '/careers';
+  return window.location.pathname.replace(/\/+$/, '') || '/';
+}
+
 interface HeaderProps {
   onSelectProduct: (product: Product) => void;
   showBanner?: boolean;
@@ -20,10 +34,21 @@ interface HeaderProps {
 export function Header({ onSelectProduct, showBanner = true }: HeaderProps) {
   const { totalItems } = useCart();
   const [noticeOpen, setNoticeOpen] = useState(false);
+  const [newsOpen, setNewsOpen] = useState(false);
+  const [currentPath, setCurrentPath] = useState(getCurrentRoute);
+
+  useEffect(() => {
+    const syncRoute = () => setCurrentPath(getCurrentRoute());
+    window.addEventListener('popstate', syncRoute);
+    window.addEventListener('hashchange', syncRoute);
+    return () => {
+      window.removeEventListener('popstate', syncRoute);
+      window.removeEventListener('hashchange', syncRoute);
+    };
+  }, []);
 
   return (
     <>
-      {/* CHỈ thanh điều hướng này sticky suốt toàn trang */}
       <header className="sticky top-0 z-50 w-full bg-[#10251f] text-white shadow-[0_4px_18px_#00000026]">
         <div className="mx-auto grid w-[calc(100%-2rem)] max-w-[1440px] grid-cols-2 items-center gap-x-4 gap-y-2 py-2 xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
           <div className="col-start-1 row-start-1 w-full max-w-[220px] justify-self-start">
@@ -34,41 +59,38 @@ export function Header({ onSelectProduct, showBanner = true }: HeaderProps) {
             aria-label="Điều hướng chính"
             className="col-span-2 row-start-2 flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 pb-1 text-sm sm:gap-x-5 sm:text-base xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:flex-nowrap xl:gap-x-7 xl:pb-0"
           >
-            <a className="inline-grid min-h-11 place-items-center font-semibold text-gold" href="/">
-              Trang Chủ
-            </a>
-            <a
-              className="inline-grid min-h-11 place-items-center font-medium hover:text-gold"
-              href="/products"
-            >
-              Sản Phẩm - Dịch Vụ
-            </a>
-            <button
-              type="button"
-              className="inline-grid min-h-11 shrink-0 place-items-center font-medium hover:text-gold"
-              onClick={() => setNoticeOpen(true)}
-            >
-              Tin Tức
-            </button>
-            <a
-              className="inline-grid min-h-11 place-items-center font-medium hover:text-gold"
-              href="/about"
-            >
-              Về Chúng Tôi
-            </a>
-            <a
-              id="careers-link"
-              href="/careers"
-              className="inline-grid min-h-11 place-items-center font-medium hover:text-gold"
-            >
-              Tuyển Dụng
-            </a>
-            <a
-              className="inline-grid min-h-11 place-items-center font-medium hover:text-gold"
-              href="/contact"
-            >
-              Liên Hệ
-            </a>
+            {NAV_ITEMS.map((item) => {
+              if (item.href === null) {
+                return (
+                  <button
+                    key={item.label}
+                    type="button"
+                    className={`inline-grid min-h-11 shrink-0 place-items-center transition-colors ${
+                      newsOpen ? 'font-semibold text-gold' : 'font-medium hover:text-gold'
+                    }`}
+                    onClick={() => setNewsOpen(true)}
+                  >
+                    {item.label}
+                  </button>
+                );
+              }
+
+              const isActive = !newsOpen && currentPath === item.href;
+
+              return (
+                <a
+                  key={item.href}
+                  id={'id' in item ? item.id : undefined}
+                  href={item.href}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`inline-grid min-h-11 place-items-center transition-colors ${
+                    isActive ? 'font-semibold text-gold' : 'font-medium hover:text-gold'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
           </nav>
 
           <div className="col-start-2 row-start-1 flex w-full max-w-[220px] items-center justify-end gap-2 justify-self-end xl:col-start-3">
@@ -95,7 +117,6 @@ export function Header({ onSelectProduct, showBanner = true }: HeaderProps) {
         </div>
       </header>
 
-      {/* Banner nằm NGOÀI <header> nên sẽ cuộn trôi bình thường khi kéo trang */}
       {showBanner && (
         <div className="relative isolate flex h-[120px] w-full items-center justify-center overflow-hidden bg-[#10251f]">
           <div
@@ -129,13 +150,23 @@ export function Header({ onSelectProduct, showBanner = true }: HeaderProps) {
         </div>
       )}
 
-      <Modal open={noticeOpen} title="Thông báo" onClose={() => setNoticeOpen(false)}>
+      <Modal
+        open={noticeOpen || newsOpen}
+        title="Thông báo"
+        onClose={() => {
+          setNoticeOpen(false);
+          setNewsOpen(false);
+        }}
+      >
         <div className="space-y-5">
           <p className="text-base leading-relaxed text-muted">{DEVELOPMENT_NOTICE}</p>
           <button
             type="button"
             className={`${GOLD_BUTTON_CLASS} w-full`}
-            onClick={() => setNoticeOpen(false)}
+            onClick={() => {
+              setNoticeOpen(false);
+              setNewsOpen(false);
+            }}
           >
             Đóng
           </button>
