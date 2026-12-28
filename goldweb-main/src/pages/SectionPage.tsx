@@ -27,27 +27,28 @@ export function SectionPage({ page }: SectionPageProps) {
 
   return (
     <MainLayout
-      heroSlot={
-        <div className={`${CONTAINER_WRAP} relative py-8 text-center sm:py-12`}>
-          <p className="text-xs font-semibold tracking-[.18em] text-[#f4d875] uppercase">
-            Kim Thành 1
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-5xl">{content.title}</h1>
-          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#e5e9e6] sm:text-base">
-            {content.description}
-          </p>
-        </div>
+      heroSlot={ null
+        // <div className={`${CONTAINER_WRAP} relative py-8 text-center sm:py-12`}>
+        //   <p className="text-xs font-semibold tracking-[.18em] text-[#f4d875] uppercase">
+        //     Kim Thành 1
+        //   </p>
+        //   <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-5xl">{content.title}</h1>
+        //   <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#e5e9e6] sm:text-base">
+        //     {content.description}
+        //   </p>
+        // </div>
       }
       onSelectProduct={setSelectedProduct}
     >
       {page === 'products' && (
         <>
+          <GoldPriceSection />
           <ProductCategories
             activeCategory={activeCategory}
             onChangeCategory={setActiveCategory}
             onOpenDetail={setSelectedProduct}
           />
-          <GoldPriceSection />
+          
         </>
       )}
 
