@@ -1,49 +1,85 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { SectionHeading } from '@/components/common/SectionHeading';
 import { CONTAINER_WRAP } from '@/components/layout/Header';
 import { CARD_TONES, PRODUCT_CATEGORIES } from '@/data/products.mock';
 import { useProducts } from '@/hooks/useProducts';
-import type { Product, ProductCategorySlug } from '@/types/product.types';
+import type { ProductCategorySlug } from '@/types/product.types';
 import { ProductCard } from './ProductCard';
 
 interface ProductCategoriesProps {
   activeCategory: ProductCategorySlug;
   onChangeCategory: (category: ProductCategorySlug) => void;
-  onOpenDetail: (product: Product) => void;
 }
+
+const PAGE_SIZE = 4;
 
 export function ProductCategories({
   activeCategory,
   onChangeCategory,
-  onOpenDetail,
 }: ProductCategoriesProps) {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [pageIndex, setPageIndex] = useState(0);
+  const directionRef = useRef<1 | -1>(1);
   const { products, loading, error } = useProducts(activeCategory);
+  const pageCount = Math.max(1, Math.ceil(products.length / PAGE_SIZE));
+
+  useEffect(() => {
+    setPageIndex(0);
+    directionRef.current = 1;
+  }, [activeCategory]);
+
+  useEffect(() => {
+    if (pageCount < 2) return;
+    const timer = window.setInterval(() => {
+      setPageIndex((current) => {
+        const next = current + directionRef.current;
+        if (next >= pageCount) {
+          directionRef.current = -1;
+          return pageCount - 2;
+        }
+        if (next < 0) {
+          directionRef.current = 1;
+          return 1;
+        }
+        return next;
+      });
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [pageCount]);
+
+  const movePage = (direction: 1 | -1) => {
+    if (pageCount < 2) return;
+    directionRef.current = direction;
+    setPageIndex((current) => (current + direction + pageCount) % pageCount);
+  };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    const count = PRODUCT_CATEGORIES.length;
     const nextIndex =
       event.key === 'ArrowRight'
-        ? (index + 1) % count
+        ? (index + 1) % PRODUCT_CATEGORIES.length
         : event.key === 'ArrowLeft'
-          ? (index - 1 + count) % count
+          ? (index - 1 + PRODUCT_CATEGORIES.length) % PRODUCT_CATEGORIES.length
           : event.key === 'Home'
             ? 0
             : event.key === 'End'
-              ? count - 1
+              ? PRODUCT_CATEGORIES.length - 1
               : null;
-
     if (nextIndex === null) return;
     event.preventDefault();
     onChangeCategory(PRODUCT_CATEGORIES[nextIndex].slug);
     tabRefs.current[nextIndex]?.focus();
   };
 
+  const visibleProducts = products.slice(
+    pageIndex * PAGE_SIZE,
+    pageIndex * PAGE_SIZE + PAGE_SIZE,
+  );
+
   return (
     <section
       id="products"
-      className={`${CONTAINER_WRAP} mt-14 scroll-mt-56 sm:mt-[6.5vw] lg:scroll-mt-48`}
+      className={`${CONTAINER_WRAP} flex h-full flex-col justify-center py-4`}
       aria-label="Sản phẩm theo danh mục"
     >
       <SectionHeading title="Danh mục sản phẩm" />
@@ -51,10 +87,10 @@ export function ProductCategories({
       <div
         role="tablist"
         aria-label="Loại trang sức"
-        className="mt-4 mb-6 flex items-stretch gap-2 sm:mb-9 sm:gap-3"
+        className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7"
       >
         {PRODUCT_CATEGORIES.map(({ slug, label }, index) => {
-          const isSelected = activeCategory === slug;
+          const selected = activeCategory === slug;
           return (
             <button
               key={slug}
@@ -63,14 +99,12 @@ export function ProductCategories({
               }}
               type="button"
               role="tab"
-              id={`category-${slug}`}
-              aria-selected={isSelected}
-              aria-controls={`products-${slug}`}
-              tabIndex={isSelected ? 0 : -1}
+              aria-selected={selected}
+              tabIndex={selected ? 0 : -1}
               onClick={() => onChangeCategory(slug)}
-              onKeyDown={(e) => handleKeyDown(e, index)}
-              className={`min-h-11 min-w-0 flex-1 rounded-md border px-2 text-sm font-medium sm:flex-none sm:px-7 sm:text-base ${
-                isSelected
+              onKeyDown={(event) => handleKeyDown(event, index)}
+              className={`min-h-11 rounded-md border px-2 text-sm font-medium transition ${
+                selected
                   ? 'border-gold bg-gold'
                   : 'border-[#bcb2a1] bg-white hover:border-[#a67100] hover:bg-[#faf5e6]'
               }`}
@@ -81,32 +115,48 @@ export function ProductCategories({
         })}
       </div>
 
-      <div
-        id={`products-${activeCategory}`}
-        role="tabpanel"
-        aria-labelledby={`category-${activeCategory}`}
-        tabIndex={0}
-        className="rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
-      >
-        {loading ? (
-          <p className="py-8 text-center text-sm text-muted">Đang tải danh sách sản phẩm...</p>
-        ) : error ? (
-          <p role="alert" className="py-8 text-center text-sm text-[#8f281b]">
-            {error}
-          </p>
-        ) : (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-5 lg:gap-6">
-            {products.map((product, index) => (
+      {loading ? (
+        <p className="py-8 text-center text-sm text-muted">Đang tải danh sách sản phẩm...</p>
+      ) : error ? (
+        <p role="alert" className="py-8 text-center text-sm text-[#8f281b]">
+          {error}
+        </p>
+      ) : (
+        <div className="relative mt-6">
+          <div
+            key={`${activeCategory}-${pageIndex}`}
+            className="product-page-enter grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-5"
+          >
+            {visibleProducts.map((product, index) => (
               <ProductCard
                 key={product.id}
                 product={product}
                 toneClass={CARD_TONES[index % CARD_TONES.length]}
-                onOpenDetail={onOpenDetail}
               />
             ))}
           </div>
-        )}
-      </div>
+          {pageCount > 1 && (
+            <>
+              <button
+                type="button"
+                aria-label="Trang sản phẩm trước"
+                onClick={() => movePage(-1)}
+                className="absolute top-1/2 left-0 z-10 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[#d7cfbf] bg-white text-lg shadow-lg hover:bg-gold"
+              >
+                ←
+              </button>
+              <button
+                type="button"
+                aria-label="Trang sản phẩm tiếp theo"
+                onClick={() => movePage(1)}
+                className="absolute top-1/2 right-0 z-10 grid size-11 translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[#d7cfbf] bg-white text-lg shadow-lg hover:bg-gold"
+              >
+                →
+              </button>
+            </>
+          )}
+        </div>
+      )}
     </section>
   );
 }
