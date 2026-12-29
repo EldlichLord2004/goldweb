@@ -6,10 +6,9 @@ import type { Product } from '@/types/product.types';
 interface ProductCardProps {
   product: Product;
   toneClass: string;
-  onOpenDetail: (product: Product) => void;
 }
 
-export function ProductCard({ product, toneClass, onOpenDetail }: ProductCardProps) {
+export function ProductCard({ product, toneClass }: ProductCardProps) {
   const { addItem } = useCart();
   const originalPrice = product.discountPercent
     ? Math.round(product.price / (1 - product.discountPercent / 100))
@@ -59,13 +58,6 @@ export function ProductCard({ product, toneClass, onOpenDetail }: ProductCardPro
       </div>
 
       <div className="mt-auto flex flex-col gap-2">
-        <button
-          type="button"
-          onClick={() => onOpenDetail(product)}
-          className="inline-flex min-h-10 w-full items-center justify-center rounded-md bg-gold px-3 text-sm font-medium text-ink hover:bg-[#eab500]"
-        >
-          See More Details
-        </button>
         <button
           type="button"
           onClick={() => addItem(product)}

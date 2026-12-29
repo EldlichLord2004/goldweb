@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import { Placeholder } from '@/components/common/Placeholder';
+import type { CSSProperties } from 'react';
+import { useEffect, useRef } from 'react';
 import { Footer } from '@/components/layout/Footer';
 import { CONTAINER_WRAP, Header } from '@/components/layout/Header';
 
@@ -7,71 +7,37 @@ const ABOUT_SECTIONS = [
   {
     eyebrow: 'CÂU CHUYỆN KIM THÀNH',
     title: 'Kim Thành – Trao giá trị, gửi niềm tin',
-    imageLabel: 'Hình ảnh giới thiệu Kim Thành',
     paragraphs: [
-      'Công ty TNHH Thương mại Dịch vụ Vàng Bạc Kim Thành là đơn vị hoạt động trong lĩnh vực kinh doanh, trao đổi, mua bán và gia công các loại vàng bạc, trang sức tại Việt Nam.',
-      'Với định hướng phát triển lâu dài, Kim Thành không ngừng nâng cao chất lượng sản phẩm, hoàn thiện quy trình giao dịch và cải thiện dịch vụ nhằm mang đến cho khách hàng sự an tâm, thuận tiện và hài lòng trong mỗi lần mua sắm, giao dịch.',
-      'Từ những bước phát triển ban đầu, Kim Thành từng bước xây dựng hệ thống cửa hàng, mở rộng quy mô hoạt động và khẳng định thương hiệu trên thị trường vàng bạc.',
+      'Công ty TNHH Thương mại Dịch vụ Vàng Bạc Kim Thành hoạt động trong lĩnh vực kinh doanh, mua bán và gia công vàng bạc, trang sức tại Việt Nam.',
+      'Với định hướng phát triển bền vững, Kim Thành luôn chú trọng chất lượng sản phẩm, nâng cao dịch vụ và hoàn thiện quy trình giao dịch nhằm mang đến sự an tâm, hài lòng cho khách hàng.',
     ],
   },
   {
     eyebrow: 'ĐIỀU KIM THÀNH THEO ĐUỔI',
     title: 'Giá trị cốt lõi',
-    imageLabel: 'Hình ảnh giá trị cốt lõi của Kim Thành',
     values: [
-      {
-        title: 'Uy tín',
-        description: 'Luôn đặt chữ tín lên hàng đầu, xây dựng niềm tin thông qua từng giao dịch.',
-      },
-      {
-        title: 'Chất lượng',
-        description:
-          'Chú trọng chất lượng sản phẩm, tuổi vàng, trọng lượng và tính minh bạch trong kinh doanh.',
-      },
-      {
-        title: 'Tận tâm',
-        description: 'Lấy khách hàng làm trung tâm, phục vụ bằng sự nhiệt tình, chu đáo và chuyên nghiệp.',
-      },
-      {
-        title: 'Phát triển',
-        description:
-          'Không ngừng đổi mới, nâng cao năng lực hoạt động và mở rộng hệ thống cửa hàng.',
-      },
+      ['Uy tín', 'Luôn đặt chữ tín lên hàng đầu, xây dựng niềm tin thông qua từng giao dịch.'],
+      ['Chất lượng', 'Chú trọng chất lượng sản phẩm, tuổi vàng, trọng lượng và tính minh bạch trong kinh doanh.'],
+      ['Tận tâm', 'Lấy khách hàng làm trung tâm, phục vụ bằng sự nhiệt tình, chu đáo và chuyên nghiệp.'],
+      ['Phát triển', 'Không ngừng đổi mới, nâng cao năng lực hoạt động và mở rộng hệ thống cửa hàng.'],
     ],
   },
   {
     eyebrow: 'SẢN PHẨM & DỊCH VỤ',
     title: 'Lĩnh vực hoạt động',
-    imageLabel: 'Hình ảnh sản phẩm và dịch vụ vàng bạc',
     introduction:
       'Kim Thành cung cấp đa dạng các sản phẩm và dịch vụ trong ngành vàng bạc, đáp ứng nhiều nhu cầu của khách hàng:',
     values: [
-      {
-        title: 'Kinh doanh vàng',
-        description: 'Vàng 9999, vàng 24K và các loại vàng trang sức.',
-      },
-      {
-        title: 'Mua bán, trao đổi vàng',
-        description: 'Tiếp nhận giao dịch nhiều loại vàng với quy trình minh bạch.',
-      },
-      {
-        title: 'Gia công vàng bạc',
-        description: 'Chế tác, gia công các sản phẩm vàng theo nhu cầu.',
-      },
-      {
-        title: 'Trang sức vàng',
-        description: 'Đa dạng sản phẩm với nhiều tuổi vàng như 18K, 14K và các dòng trang sức khác.',
-      },
-      {
-        title: 'Dịch vụ cầm đồ',
-        description: 'Hỗ trợ khách hàng với dịch vụ nhanh chóng và mức lãi suất phù hợp.',
-      },
+      ['Kinh doanh vàng', 'Vàng 9999, vàng 24K và các loại vàng trang sức.'],
+      ['Mua bán, trao đổi vàng', 'Tiếp nhận giao dịch nhiều loại vàng với quy trình minh bạch.'],
+      ['Gia công vàng bạc', 'Chế tác, gia công các sản phẩm vàng theo nhu cầu.'],
+      ['Trang sức vàng', 'Đa dạng sản phẩm với nhiều tuổi vàng như 18K, 14K và các dòng trang sức khác.'],
+      ['Dịch vụ cầm đồ', 'Hỗ trợ khách hàng với dịch vụ nhanh chóng và mức lãi suất phù hợp.'],
     ],
   },
   {
     eyebrow: 'MỞ RỘNG & PHÁT TRIỂN',
     title: 'Hệ thống cửa hàng',
-    imageLabel: 'Hình ảnh hệ thống cửa hàng Kim Thành',
     paragraphs: [
       'Với định hướng phát triển thành hệ thống kinh doanh vàng bạc chuyên nghiệp, Kim Thành từng bước mở rộng mạng lưới hoạt động, mang các sản phẩm và dịch vụ đến gần hơn với khách hàng.',
       'Hiện nay, Kim Thành đang vận hành các cơ sở kinh doanh với mục tiêu thống nhất chất lượng sản phẩm, quy trình giao dịch và phong cách phục vụ trên toàn hệ thống.',
@@ -81,144 +47,127 @@ const ABOUT_SECTIONS = [
 ] as const;
 
 export function AboutPage() {
-  const scrollAreaRef = useRef<HTMLElement>(null);
-  const sectionRefs = useRef<Array<HTMLElement | null>>([]);
-  const [activeSection, setActiveSection] = useState(0);
+  const rootRef = useRef<HTMLDivElement>(null);
 
-  useLayoutEffect(() => {
-    const scrollArea = scrollAreaRef.current;
-    const header = document.querySelector('header');
-    const footer = document.querySelector('#contact');
-    if (!scrollArea) return;
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
 
-    const updateAvailableHeight = () => {
-      const headerHeight = header?.getBoundingClientRect().height ?? 0;
-      const footerHeight = footer?.getBoundingClientRect().height ?? 0;
-      scrollArea.style.height = `${Math.max(0, window.innerHeight - headerHeight - footerHeight)}px`;
-    };
-
-    updateAvailableHeight();
-    const resizeObserver = new ResizeObserver(updateAvailableHeight);
-    if (header) resizeObserver.observe(header);
-    if (footer) resizeObserver.observe(footer);
-    window.addEventListener('resize', updateAvailableHeight);
-
-    const sectionObserver = new IntersectionObserver(
+    const observer = new IntersectionObserver(
       (entries) => {
-        const mostVisible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((first, second) => second.intersectionRatio - first.intersectionRatio)[0];
-        if (mostVisible) {
-          setActiveSection(Number(mostVisible.target.getAttribute('data-about-index')));
-        }
+        entries.forEach((entry) => {
+          entry.target.classList.toggle('about-visible', entry.isIntersecting);
+        });
       },
-      { root: scrollArea, threshold: [0.2, 0.4, 0.6] },
+      { threshold: 0.22 },
     );
 
-    sectionRefs.current.forEach((section) => {
-      if (section) sectionObserver.observe(section);
+    root.querySelectorAll<HTMLElement>('[data-about-animate]').forEach((element) => {
+      observer.observe(element);
     });
 
-    return () => {
-      resizeObserver.disconnect();
-      sectionObserver.disconnect();
-      window.removeEventListener('resize', updateAvailableHeight);
-    };
+    return () => observer.disconnect();
   }, []);
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-[#faf8f2] text-ink">
+    <div ref={rootRef} className="min-h-screen bg-[#faf8f2] text-ink">
       <Header onSelectProduct={() => window.location.assign('/products')} showBanner={false} />
 
-      <main
-        ref={scrollAreaRef}
-        aria-label="Giới thiệu về Kim Thành"
-        className="min-h-0 snap-y snap-mandatory overflow-y-auto overscroll-contain scroll-smooth"
-      >
-        {ABOUT_SECTIONS.map((section, index) => {
-          const reversed = index % 2 === 1;
-          const isActive = activeSection === index;
-
-          return (
-            <section
-              key={section.title}
-              ref={(element) => {
-                sectionRefs.current[index] = element;
-              }}
-              data-about-index={index}
-              aria-labelledby={`about-section-${index}-title`}
-              className={`grid min-h-full w-full snap-start snap-always items-center py-7 sm:py-9 ${
-                index % 2 === 0 ? 'bg-[#faf8f2]' : 'bg-[#f2eee3]'
-              }`}
-            >
-              <div
-                className={`${CONTAINER_WRAP} grid items-center gap-6 md:grid-cols-2 md:gap-10 lg:gap-16`}
-              >
-                <div
-                  className={`relative mx-auto w-full max-w-xl transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-                    reversed ? 'md:order-last' : ''
-                  } ${isActive ? 'opacity-100' : 'opacity-0'}`}
-                >
-                  <div
-                    aria-hidden="true"
-                    className="absolute -inset-2 rounded-[2rem] border border-[#d8c99e]"
-                  />
-                  <Placeholder
-                    label={section.imageLabel}
-                    className="relative aspect-[4/3] w-full rounded-[1.5rem] border border-[#d8c99e] bg-gradient-to-br from-[#f4ecd7] to-[#e8dfc8] shadow-[0_16px_40px_#382e170f]"
-                  />
+      <main>
+        <div className={`${CONTAINER_WRAP} py-8 sm:py-10`}>
+          {ABOUT_SECTIONS.map((section, index) => (
+            <div key={section.title}>
+              {index > 0 && (
+                <div className="my-10 grid grid-cols-[1fr_auto_1fr] items-center gap-5 sm:my-12" aria-hidden="true">
+                  <span className="h-px bg-gradient-to-r from-transparent via-[#c7ad67] to-[#c7ad67]" />
+                  <span className="grid size-8 place-items-center rounded-full border border-[#c7ad67] bg-[#fffaf0] text-[10px] font-semibold text-[#886918]">
+                    KT
+                  </span>
+                  <span className="h-px bg-gradient-to-l from-transparent via-[#c7ad67] to-[#c7ad67]" />
                 </div>
+              )}
 
-                <article
-                  className={`min-w-0 transition-opacity delay-100 duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-                    reversed ? 'md:order-first' : ''
-                  } ${isActive ? 'opacity-100' : 'opacity-0'}`}
+              <section
+                data-about-animate
+                className={`about-reveal scroll-mt-28 ${
+                  index === 1 ? 'mx-auto max-w-5xl text-center' : 'mx-auto max-w-4xl text-center'
+                }`}
+                aria-labelledby={`about-section-${index}`}
+              >
+                <p
+                  className="about-item text-xs font-semibold tracking-[.18em] text-[#886918] uppercase"
+                  style={{ fontFamily: "'Manrope', sans-serif" }}
                 >
-                  <p className="mb-3 text-xs font-semibold tracking-[.18em] text-[#886918] uppercase">
-                    {String(index + 1).padStart(2, '0')} / 04 · {section.eyebrow}
-                  </p>
-                  <h1
-                    id={`about-section-${index}-title`}
-                    className="text-3xl leading-tight font-semibold tracking-tight sm:text-4xl lg:text-5xl"
+                  {String(index + 1).padStart(2, '0')} / 04 · {section.eyebrow}
+                </p>
+                <h1
+                  id={`about-section-${index}`}
+                  className={`about-item mt-3 text-3xl leading-tight font-semibold tracking-tight sm:text-4xl lg:text-5xl ${
+                    index === 1 ? 'mx-auto max-w-5xl' : 'mx-auto max-w-5xl'
+                  }`}
+                  style={{ fontFamily: "'Noto Serif', serif" }}
+                >
+                  {section.title}
+                </h1>
+
+                {'paragraphs' in section && (
+                  <div
+                    className={`about-item mt-5 text-[15px] leading-8 text-muted sm:text-lg sm:leading-8 ${
+                      index === 1 ? 'grid max-w-5xl gap-4' : 'mx-auto max-w-5xl space-y-5'
+                    }`}
                   >
-                    {section.title}
-                  </h1>
+                    {section.paragraphs.map((paragraph) => (
+                      <p
+                        key={paragraph}
+                        className={
+                          index === 1
+                            ? 'rounded-xl border border-[#e5dcc2] bg-white/70 px-5 py-4'
+                            : 'mx-auto w-full'
+                        }
+                      >
+                        {paragraph}
+                      </p>
+                    ))}
+                  </div>
+                )}
 
-                  {'paragraphs' in section && (
-                    <div className="mt-5 space-y-3 text-sm leading-relaxed text-muted sm:text-base">
-                      {section.paragraphs.map((paragraph) => (
-                        <p key={paragraph}>{paragraph}</p>
-                      ))}
-                    </div>
-                  )}
+                {'introduction' in section && (
+                  <p className="about-item mx-auto mt-7 max-w-5xl text-[15px] leading-8 text-muted sm:text-lg sm:leading-9">
+                    {section.introduction}
+                  </p>
+                )}
 
-                  {'introduction' in section && (
-                    <p className="mt-4 text-sm leading-relaxed text-muted sm:text-base">
-                      {section.introduction}
-                    </p>
-                  )}
-
-                  {'values' in section && (
-                    <ul className="mt-5 space-y-3">
-                      {section.values.map((value) => (
-                        <li key={value.title} className="flex gap-3">
-                          <span
-                            aria-hidden="true"
-                            className="mt-2 size-2 shrink-0 rounded-full bg-[#b58a21]"
-                          />
-                          <p className="text-sm leading-relaxed text-muted sm:text-base">
-                            <strong className="font-semibold text-ink">{value.title}: </strong>
-                            {value.description}
-                          </p>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </article>
-              </div>
-            </section>
-          );
-        })}
+                {'values' in section && (
+                  <div
+                    className={`about-item mx-auto mt-6 grid max-w-5xl gap-3 ${
+                      index === 1
+                        ? 'sm:grid-cols-2'
+                        : 'grid-cols-1'
+                    }`}
+                  >
+                    {section.values.map(([title, description], valueIndex) => (
+                      <article
+                        key={title}
+                        className={`about-card rounded-xl border border-[#dfd5bd] bg-[#fffdfa] p-5 shadow-[0_8px_24px_#342a160b] sm:p-6 ${
+                          index === 1 ? 'text-left' : 'mx-auto w-full max-w-3xl text-center'
+                        }`}
+                        style={{ '--about-delay': `${valueIndex * 90}ms` } as CSSProperties}
+                      >
+                        <span
+                          className={`mb-3 block h-0.5 w-8 bg-[#c69b32] ${
+                            index === 1 ? '' : 'mx-auto'
+                          }`}
+                        />
+                        <h2 className="font-semibold text-[#74540f]">{title}</h2>
+                        <p className="mt-2 text-sm leading-relaxed text-muted">{description}</p>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </section>
+            </div>
+          ))}
+        </div>
       </main>
 
       <Footer />

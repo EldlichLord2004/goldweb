@@ -61,10 +61,27 @@ export function Footer() {
     <>
       <footer
         id="contact"
-        className="border-t border-[#587367] bg-[#05271f] px-4 py-4 text-white sm:px-6"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#587367] bg-[#05271f] px-3 py-1.5 text-white shadow-[0_-4px_16px_#0000001a] sm:px-5"
       >
-        <div className="mx-auto max-w-[1440px] space-y-0 text-center text-sm leading-5">
-          <p>
+        <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-0.5 text-xs leading-4 sm:grid-cols-[1fr_auto_1fr] sm:gap-4 sm:text-sm sm:leading-5">
+          <div className="min-w-0 text-center sm:text-left">
+            <span className="font-semibold">Hotline: </span>
+            {HOTLINES.map((hotline, index) => (
+              <span key={hotline.id}>
+                {index > 0 && <span aria-hidden="true"> · </span>}
+                <button
+                  type="button"
+                  aria-label={`Sao chép số điện thoại: ${hotline.value}`}
+                  className="cursor-pointer underline-offset-2 hover:text-gold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+                  onClick={() => void copyHotline(hotline.value)}
+                >
+                  {hotline.value}
+                </button>
+              </span>
+            ))}
+          </div>
+
+          <div className="min-w-0 text-center">
             <span className="font-semibold">Địa Chỉ: </span>
             <span>
               {ADDRESSES.map((address, index) => (
@@ -84,28 +101,9 @@ export function Footer() {
                 </span>
               ))}
             </span>
-          </p>
+          </div>
 
-          <p>
-            <span className="font-semibold">Hotline: </span>
-            <span>
-              {HOTLINES.map((hotline, index) => (
-                <span key={hotline.id}>
-                  {index > 0 && <span aria-hidden="true"> · </span>}
-                  <button
-                    type="button"
-                    aria-label={`Sao chép số điện thoại: ${hotline.value}`}
-                    className="cursor-pointer underline-offset-2 hover:text-gold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
-                    onClick={() => void copyHotline(hotline.value)}
-                  >
-                    {hotline.value}
-                  </button>
-                </span>
-              ))}
-            </span>
-          </p>
-
-          <p>
+          <div className="min-w-0 text-center sm:text-right">
             <span className="font-semibold">Email: </span>
             <span>
               {EMAILS.map((email, index) => (
@@ -121,7 +119,7 @@ export function Footer() {
                 </span>
               ))}
             </span>
-          </p>
+          </div>
         </div>
       </footer>
 

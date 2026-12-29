@@ -9,6 +9,7 @@ interface MainLayoutProps {
   children: ReactNode;
   onSelectProduct: (product: Product) => void;
   showHeaderBanner?: boolean;
+  fitViewport?: boolean;
 }
 
 export function MainLayout({
@@ -16,16 +17,27 @@ export function MainLayout({
   children,
   onSelectProduct,
   showHeaderBanner = true,
+  fitViewport = false,
 }: MainLayoutProps) {
   return (
-    <div id="top" className="flex min-h-screen flex-col bg-white text-ink">
+    <div id="top" className={`bg-white text-ink ${fitViewport ? 'h-dvh overflow-hidden' : ''}`}>
       <Header onSelectProduct={onSelectProduct} showBanner={showHeaderBanner} />
-      <div className="relative isolate bg-[#17201f] text-white">
-        <GeometricBg />
-        {heroSlot}
-      </div>
+      {heroSlot && (
+        <div className="relative isolate bg-[#17201f] text-white">
+          <GeometricBg />
+          {heroSlot}
+        </div>
+      )}
 
-      <main className="relative flex-1 pb-12 sm:pb-16">{children}</main>
+      <main
+        className={
+          fitViewport
+            ? 'relative h-[calc(100dvh-166px-69px)] overflow-hidden xl:h-[calc(100dvh-62px-69px)]'
+            : 'relative pb-28 sm:pb-24'
+        }
+      >
+        {children}
+      </main>
 
       <Footer />
     </div>
