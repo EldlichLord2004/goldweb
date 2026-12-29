@@ -63,7 +63,14 @@ interface ApplicationReview extends CareerSubmissionPayload {
 }
 
 export function CareersPage() {
-  const [jobs, setJobs] = useState<JobItem[]>([]);
+  const [jobs, setJobs] = useState<JobItem[]>(() =>
+    JOBS.map((job) => ({
+      id: job.id,
+      title: job.title,
+      description: job.description,
+      availability: [...job.availability],
+    })),
+  );
   const [loadingJobs, setLoadingJobs] = useState(true);
   const [jobsError, setJobsError] = useState('');
 
@@ -396,8 +403,7 @@ export function CareersPage() {
               id="job-role-filter"
               value={selectedRole}
               onChange={(event) => setSelectedRole(event.target.value)}
-              disabled={loadingJobs}
-              className="min-h-11 w-full rounded-lg border border-[#c9c1b2] bg-white px-3 text-sm outline-none focus:border-[#b88b19] focus:ring-2 focus:ring-[#b88b19]/20 disabled:opacity-60"
+              className="min-h-11 w-full rounded-lg border border-[#c9c1b2] bg-white px-3 text-sm outline-none focus:border-[#b88b19] focus:ring-2 focus:ring-[#b88b19]/20"
             >
               <option value="all">Tất cả vị trí</option>
               {jobs.map((job) => (
@@ -432,39 +438,30 @@ export function CareersPage() {
 
           <p className="mt-5 border-t border-[#d7cbb4] pt-4 text-sm text-muted">
             {loadingJobs
-              ? 'Đang tải dữ liệu...'
+              ? `Đang cập nhật · ${filteredJobs.length} vị trí`
               : `Tìm thấy ${filteredJobs.length} vị trí phù hợp`}
           </p>
         </aside>
 
         <section aria-label="Danh sách công việc" className="min-w-0 space-y-5">
-          {loadingJobs ? (
-            <div className="space-y-4">
-              {[1, 2, 3].map((n) => (
-                <div
-                  key={n}
-                  className="h-32 animate-pulse rounded-2xl border border-[#e5dccb] bg-white p-5"
-                >
-                  <div className="h-6 w-1/3 rounded bg-[#efeadd]" />
-                  <div className="mt-3 h-4 w-2/3 rounded bg-[#f4f0e6]" />
-                </div>
-              ))}
-            </div>
-          ) : jobsError ? (
-            <div className="rounded-2xl border border-[#e8c6c2] bg-white p-8 text-center">
-              <h2 className="text-lg font-semibold text-[#8f281b]">
-                Không tải được danh sách việc làm
-              </h2>
-              <p className="mt-2 text-sm text-muted">{jobsError}</p>
+          {jobsError && (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e8c6c2] bg-white px-4 py-3 text-sm"
+            >
+              <p className="text-[#8f281b]">
+                Chưa thể cập nhật danh sách trực tuyến. Đang hiển thị danh sách hiện có.
+              </p>
               <button
                 type="button"
                 onClick={() => void loadJobs(false)}
-                className={`${GOLD_BUTTON_CLASS} mt-4`}
+                className="min-h-10 rounded-md border border-[#c9c1b2] px-3 font-medium hover:bg-[#faf5e6]"
               >
                 Thử lại
               </button>
             </div>
-          ) : filteredJobs.length > 0 ? (
+          )}
+          {filteredJobs.length > 0 ? (
             visibleJobs
           ) : (
             <div className="rounded-2xl border border-dashed border-[#c9c1b2] bg-white p-8 text-center">
