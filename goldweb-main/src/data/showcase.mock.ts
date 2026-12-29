@@ -46,6 +46,42 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     features: 'Dáng tròn đầy · Đánh bóng mịn',
     startingPrice: 2800000,
   },
+  {
+    id: 'showcase-ring',
+    name: 'Nhẫn Đá Quý',
+    imageKey: 'gold-hoops',
+    category: 'rings',
+    description: 'Thiết kế nhẫn vàng điểm xuyết đá quý, tạo điểm nhấn sang trọng.',
+    features: 'Đính đá lấp lánh · Thiết kế tinh tế',
+    startingPrice: 2800000,
+  },
+  {
+    id: 'showcase-anklet',
+    name: 'Lắc Chân Mảnh',
+    imageKey: 'gold-cuff',
+    category: 'bracelets',
+    description: 'Thiết kế lắc chân thanh mảnh, phù hợp phối cùng nhiều phong cách.',
+    features: 'Kiểu dáng tinh tế · Dễ phối đồ',
+    startingPrice: 3200000,
+  },
+  {
+    id: 'showcase-gift',
+    name: 'Bộ Quà Tặng',
+    imageKey: 'pendant-necklace',
+    category: 'others',
+    description: 'Tuyển chọn trang sức vàng phù hợp làm quà tặng trong những dịp đặc biệt.',
+    features: 'Gói quà chỉn chu · Nhiều lựa chọn',
+    startingPrice: 980000,
+  },
+  {
+    id: 'showcase-other',
+    name: 'Sản Phẩm Khác',
+    imageKey: 'gold-hoops',
+    category: 'others',
+    description: 'Khám phá thêm nhiều thiết kế trang sức vàng đa dạng.',
+    features: 'Nhiều kiểu dáng · Thiết kế tinh tế',
+    startingPrice: 1250000,
+  },
 ];
 
 export const BLOG_POSTS = [

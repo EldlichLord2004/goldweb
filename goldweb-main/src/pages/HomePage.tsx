@@ -47,6 +47,23 @@ export function HomePage() {
 
       <DiscountSection onOpenDetail={openProductModal} />
 
+      
+
+      <JewelryShowcase onBrowseCategory={setActiveCategory} />
+
+      {/* <GoldPriceSection /> */}
+
+      {/* <ProductCategories
+        activeCategory={activeCategory}
+        onChangeCategory={setActiveCategory}
+        onOpenDetail={openProductModal}
+      /> */}
+
+      {/* <BlogSection
+        onSelectArticle={(article) =>
+          setInfoDialog({ title: article.title, description: article.excerpt })
+        }
+      /> */}
       <EditorialSection
         id="about"
         title="Về chúng tôi"
@@ -61,22 +78,6 @@ export function HomePage() {
           Khám phá bộ sưu tập <Icon name="arrow" />
         </a>
       </EditorialSection>
-
-      <JewelryShowcase onBrowseCategory={setActiveCategory} />
-
-      {/* <GoldPriceSection /> */}
-
-      <ProductCategories
-        activeCategory={activeCategory}
-        onChangeCategory={setActiveCategory}
-        onOpenDetail={openProductModal}
-      />
-
-      {/* <BlogSection
-        onSelectArticle={(article) =>
-          setInfoDialog({ title: article.title, description: article.excerpt })
-        }
-      /> */}
 
       <Modal
         open={!!infoDialog}
