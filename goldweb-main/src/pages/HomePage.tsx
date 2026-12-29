@@ -64,7 +64,7 @@ export function HomePage() {
 
       <JewelryShowcase onBrowseCategory={setActiveCategory} />
 
-      <GoldPriceSection />
+      {/* <GoldPriceSection /> */}
 
       <ProductCategories
         activeCategory={activeCategory}
@@ -72,11 +72,11 @@ export function HomePage() {
         onOpenDetail={openProductModal}
       />
 
-      <BlogSection
+      {/* <BlogSection
         onSelectArticle={(article) =>
           setInfoDialog({ title: article.title, description: article.excerpt })
         }
-      />
+      /> */}
 
       <Modal
         open={!!infoDialog}

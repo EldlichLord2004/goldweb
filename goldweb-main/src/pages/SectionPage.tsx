@@ -19,10 +19,15 @@ export function SectionPage({ page }: SectionPageProps) {
       fitViewport={page === 'products'}
     >
       {page === 'products' && (
-        <ProductCategories
-          activeCategory={activeCategory}
-          onChangeCategory={setActiveCategory}
-        />
+        <>
+          <GoldPriceSection />
+          <ProductCategories
+            activeCategory={activeCategory}
+            onChangeCategory={setActiveCategory}
+            onOpenDetail={setSelectedProduct}
+          />
+          
+        </>
       )}
     </MainLayout>
   );
