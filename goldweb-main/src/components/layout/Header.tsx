@@ -20,6 +20,22 @@ interface HeaderProps {
 export function Header({ onSelectProduct, showBanner = true }: HeaderProps) {
   const { totalItems } = useCart();
   const [noticeOpen, setNoticeOpen] = useState(false);
+  const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+  const navigationRoutes = [
+    { path: '/', label: 'Trang Chủ' },
+    { path: '/products', label: 'Sản Phẩm - Dịch Vụ' },
+    { path: '/about', label: 'Về Chúng Tôi' },
+    { path: '/careers', label: 'Tuyển Dụng' },
+    { path: '/contact', label: 'Liên Hệ' },
+  ];
+  const linkClass = (path: string) =>
+    `relative inline-grid min-h-11 touch-manipulation cursor-pointer place-items-center rounded-md px-2 text-center font-medium text-white/90 transition-[color,background-color,transform] duration-150 [@media(hover:hover)]:hover:bg-white/10 [@media(hover:hover)]:hover:text-gold active:scale-[0.96] active:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold ${
+      currentPath === path
+        ? path === '/'
+          ? 'bg-white/10 text-white after:absolute after:right-2 after:bottom-1 after:left-2 after:h-0.5 after:rounded-full after:bg-gold'
+          : 'bg-white/10 font-semibold text-gold after:absolute after:right-2 after:bottom-1 after:left-2 after:h-0.5 after:rounded-full after:bg-gold'
+        : ''
+    }`;
 
   return (
     <>
@@ -34,41 +50,34 @@ export function Header({ onSelectProduct, showBanner = true }: HeaderProps) {
               aria-label="Điều hướng chính"
               className="col-span-2 row-start-2 flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 pb-1 text-sm sm:gap-x-5 sm:text-base xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:flex-nowrap xl:gap-x-7 xl:pb-0"
             >
-              <a className="inline-grid min-h-11 place-items-center font-semibold text-gold" href="/">
-                Trang Chủ
-              </a>
-              <a
-                className="inline-grid min-h-11 place-items-center font-medium hover:text-gold"
-                href="/products"
-              >
-                Sản Phẩm - Dịch Vụ
-              </a>
+              {navigationRoutes.slice(0, 2).map((route) => (
+                <a
+                  key={route.path}
+                  href={route.path}
+                  aria-current={currentPath === route.path ? 'page' : undefined}
+                  className={linkClass(route.path)}
+                >
+                  {route.label}
+                </a>
+              ))}
               <button
                 type="button"
-                className="inline-grid min-h-11 shrink-0 place-items-center font-medium hover:text-gold"
+                className="inline-grid min-h-11 touch-manipulation cursor-pointer shrink-0 place-items-center rounded-md px-2 font-medium text-white/90 transition-[color,background-color,transform] duration-150 [@media(hover:hover)]:hover:bg-white/10 [@media(hover:hover)]:hover:text-gold active:scale-[0.96] active:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
                 onClick={() => setNoticeOpen(true)}
               >
                 Tin Tức
               </button>
-              <a
-                className="inline-grid min-h-11 place-items-center font-medium hover:text-gold"
-                href="/about"
-              >
-                Về Chúng Tôi
-              </a>
-              <a
-                id="careers-link"
-                href="/careers"
-                className="inline-grid min-h-11 place-items-center font-medium hover:text-gold"
-              >
-                Tuyển Dụng
-              </a>
-              <a
-                className="inline-grid min-h-11 place-items-center font-medium hover:text-gold"
-                href="/contact"
-              >
-                Liên Hệ
-              </a>
+              {navigationRoutes.slice(2).map((route) => (
+                <a
+                  key={route.path}
+                  id={route.path === '/careers' ? 'careers-link' : undefined}
+                  href={route.path}
+                  aria-current={currentPath === route.path ? 'page' : undefined}
+                  className={linkClass(route.path)}
+                >
+                  {route.label}
+                </a>
+              ))}
             </nav>
 
             <div className="col-start-2 row-start-1 flex w-full max-w-[220px] items-center justify-end gap-2 justify-self-end xl:col-start-3">

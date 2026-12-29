@@ -1,9 +1,13 @@
 import type { Product, ProductCategorySlug } from '@/types/product.types';
 
 export const PRODUCT_CATEGORIES: { slug: ProductCategorySlug; label: string }[] = [
-  { slug: 'bracelets', label: 'Vòng tay' },
-  { slug: 'necklaces', label: 'Dây chuyền' },
   { slug: 'earrings', label: 'Bông tai' },
+  { slug: 'necklaces', label: 'Dây chuyền' },
+  { slug: 'bracelets', label: 'Lắc' },
+  { slug: 'pendants', label: 'Mặt' },
+  { slug: 'rings', label: 'Nhẫn' },
+  { slug: 'bangles', label: 'Vòng' },
+  { slug: 'others', label: 'Sản phẩm khác' },
 ];
 
 export const CARD_TONES = [
@@ -69,18 +73,26 @@ export const MOCK_DEALS: Product[] = [
 ];
 
 const categoryPrices: Record<ProductCategorySlug, number[]> = {
-  bracelets: [3200000, 3850000, 4100000, 3950000],
-  necklaces: [6400000, 5950000, 6250000, 5700000],
-  earrings: [3150000, 2950000, 2800000, 3750000],
+  earrings: [3150000, 2950000, 2800000, 3750000, 3300000, 3550000, 2900000, 3900000],
+  necklaces: [6400000, 5950000, 6250000, 5700000, 6100000, 6800000, 5850000, 7200000],
+  bracelets: [3200000, 3850000, 4100000, 3950000, 3600000, 4300000, 3450000, 4500000],
+  pendants: [1450000, 1580000, 1720000, 1890000, 1650000, 1980000, 1750000, 2100000],
+  rings: [2800000, 3150000, 3350000, 3600000, 3000000, 3750000, 3250000, 3900000],
+  bangles: [4200000, 4550000, 4800000, 5100000, 4400000, 5250000, 4650000, 5400000],
+  others: [980000, 1250000, 1600000, 2050000, 1150000, 2200000, 1350000, 2450000],
 };
 
 const categoryNames: Record<ProductCategorySlug, string> = {
-  bracelets: 'Vòng tay vàng',
+  bracelets: 'Lắc vàng',
   necklaces: 'Dây chuyền vàng',
   earrings: 'Bông tai vàng',
+  pendants: 'Mặt vàng',
+  rings: 'Nhẫn vàng',
+  bangles: 'Vòng vàng',
+  others: 'Sản phẩm vàng khác',
 };
 
-const sampleRatings = [4.5, 4.7, 4.8, 4.9];
+const sampleRatings = [4.5, 4.7, 4.8, 4.9, 4.6, 4.8, 4.7, 4.9];
 
 export const MOCK_PRODUCTS: Product[] = PRODUCT_CATEGORIES.flatMap(({ slug }) =>
   categoryPrices[slug].map((price, idx) => {

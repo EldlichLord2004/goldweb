@@ -1,4 +1,11 @@
-export type ProductCategorySlug = 'bracelets' | 'necklaces' | 'earrings';
+export type ProductCategorySlug =
+  | 'earrings'
+  | 'necklaces'
+  | 'bracelets'
+  | 'pendants'
+  | 'rings'
+  | 'bangles'
+  | 'others';
 
 export interface Product {
   id: string;

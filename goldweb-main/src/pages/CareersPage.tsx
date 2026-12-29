@@ -17,32 +17,39 @@ interface Job {
 const JOBS: Job[] = [
   {
     id: 'sales-consultant',
-    title: 'Tư vấn bán hàng trang sức',
+    title: 'Nhân viên bán hàng',
     description:
       'Tư vấn sản phẩm, hỗ trợ khách hàng lựa chọn trang sức phù hợp và chăm sóc khách hàng tại cửa hàng.',
     availability: ['Toàn thời gian', 'Bán thời gian'],
   },
   {
-    id: 'customer-care',
-    title: 'Chăm sóc khách hàng',
+    id: 'accountant',
+    title: 'Kế toán tổng hợp',
     description:
-      'Tiếp nhận câu hỏi, hỗ trợ khách hàng về sản phẩm và dịch vụ, đồng thời duy trì trải nghiệm mua sắm chu đáo.',
+      'Quản lý sổ sách, báo cáo tài chính và hỗ trợ các vấn đề liên quan đến thuế, đảm bảo tuân thủ quy định pháp luật',
     availability: ['Toàn thời gian', 'Linh hoạt theo ca'],
   },
-  {
-    id: 'jewelry-crafts',
-    title: 'Thiết kế & Chế tác kim hoàn',
-    description:
-      'Tham gia thiết kế, gia công và hoàn thiện sản phẩm trang sức với sự tỉ mỉ và tinh thần trách nhiệm.',
-    availability: ['Toàn thời gian', 'Linh hoạt theo ca'],
-  },
-  {
-    id: 'store-manager',
-    title: 'Quản lý cửa hàng',
-    description:
-      'Điều phối hoạt động cửa hàng, hỗ trợ đội ngũ và đảm bảo chất lượng phục vụ khách hàng mỗi ngày.',
-    availability: ['Toàn thời gian'],
-  },
+  // {
+  //   id: 'customer-care',
+  //   title: 'Chăm sóc khách hàng',
+  //   description:
+  //     'Tiếp nhận câu hỏi, hỗ trợ khách hàng về sản phẩm và dịch vụ, đồng thời duy trì trải nghiệm mua sắm chu đáo.',
+  //   availability: ['Toàn thời gian', 'Linh hoạt theo ca'],
+  // },
+  // {
+  //   id: 'jewelry-crafts',
+  //   title: 'Thiết kế & Chế tác kim hoàn',
+  //   description:
+  //     'Tham gia thiết kế, gia công và hoàn thiện sản phẩm trang sức với sự tỉ mỉ và tinh thần trách nhiệm.',
+  //   availability: ['Toàn thời gian', 'Linh hoạt theo ca'],
+  // },
+  // {
+  //   id: 'store-manager',
+  //   title: 'Quản lý cửa hàng',
+  //   description:
+  //     'Điều phối hoạt động cửa hàng, hỗ trợ đội ngũ và đảm bảo chất lượng phục vụ khách hàng mỗi ngày.',
+  //   availability: ['Toàn thời gian'],
+  // },
 ];
 
 const FILE_ACCEPT =
