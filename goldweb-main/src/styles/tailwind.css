@@ -1,6 +1,14 @@
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Noto+Serif:wght@500;600;700&display=swap');
 @import 'tailwindcss';
 
+@theme {
+  --font-sans: 'Manrope', sans-serif;
+  --font-serif: 'Noto Serif', serif;
+  --color-gold: #ffc400;
+  --color-ink: #272827;
+  --color-muted: #5c5952;
+}
+
 .product-page-enter {
   animation: product-page-enter 500ms cubic-bezier(.22, 1, .36, 1);
 }
@@ -16,12 +24,43 @@
   }
 }
 
-@theme {
-  --font-sans: 'Manrope', sans-serif;
-  --font-serif: 'Noto Serif', serif;
-  --color-gold: #ffc400;
-  --color-ink: #272827;
-  --color-muted: #5c5952;
+.about-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 800ms cubic-bezier(.22, 1, .36, 1),
+    transform 800ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.about-reveal.about-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.about-reveal .about-item,
+.about-reveal .about-card {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 650ms cubic-bezier(.22, 1, .36, 1),
+    transform 650ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.about-reveal.about-visible .about-item,
+.about-reveal.about-visible .about-card {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.about-reveal.about-visible .about-item:nth-of-type(2),
+.about-reveal.about-visible .about-card {
+  transition-delay: var(--about-delay, 90ms);
+}
+
+.about-reveal.about-visible .about-card:hover {
+  transform: translateY(-4px);
+  border-color: #c7ad67;
+  box-shadow: 0 14px 32px #342a1614;
 }
 
 @layer base {
@@ -47,58 +86,12 @@
       transition-duration: 0.01ms !important;
     }
 
-    .about-reveal {
-      opacity: 0;
-      transform: translateY(28px);
-      transition:
-        opacity 800ms cubic-bezier(.22, 1, .36, 1),
-        transform 800ms cubic-bezier(.22, 1, .36, 1);
-    }
-
-    .about-reveal.about-visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
+    .about-reveal,
     .about-reveal .about-item,
     .about-reveal .about-card {
-      opacity: 0;
-      transform: translateY(18px);
-      transition:
-        opacity 650ms cubic-bezier(.22, 1, .36, 1),
-        transform 650ms cubic-bezier(.22, 1, .36, 1);
-    }
-
-    .about-reveal.about-visible .about-item,
-    .about-reveal.about-visible .about-card {
       opacity: 1;
-      transform: translateY(0);
-    }
-
-    .about-reveal.about-visible .about-item:nth-of-type(2),
-    .about-reveal.about-visible .about-card {
-      transition-delay: var(--about-delay, 90ms);
-    }
-
-    .about-reveal.about-visible .about-card:hover {
-      transform: translateY(-4px);
-      border-color: #c7ad67;
-      box-shadow: 0 14px 32px #342a1614;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .about-reveal {
-        opacity: 1;
-        transform: none;
-        transition: none;
-      }
-
-      .about-reveal .about-item,
-      .about-reveal .about-card {
-        opacity: 1;
-        transform: none;
-        transition: none;
-      }
+      transform: none;
+      transition: none;
     }
   }
 }

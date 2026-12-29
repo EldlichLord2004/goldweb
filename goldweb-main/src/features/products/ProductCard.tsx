@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react';
 import styles from './ProductCard.module.scss';
 import { Placeholder } from '@/components/common/Placeholder';
 import { useCart } from '@/context/CartContext';
+import { formatVND } from '@/utils/format';
 import type { Product } from '@/types/product.types';
 
 interface ProductCardProps {
@@ -10,23 +12,30 @@ interface ProductCardProps {
 
 export function ProductCard({ product, toneClass }: ProductCardProps) {
   const { addItem } = useCart();
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [product.imageUrl]);
+
   const originalPrice = product.discountPercent
     ? Math.round(product.price / (1 - product.discountPercent / 100))
     : null;
 
   return (
     <article className={styles.card}>
-      {product.imageUrl ? (
+      {product.imageUrl && !imgError ? (
         <img
           src={product.imageUrl}
           alt={product.title}
           loading="lazy"
+          onError={() => setImgError(true)}
           className="aspect-[5/4] w-full rounded-lg object-cover"
         />
       ) : (
         <Placeholder
           compact
-          label={`${product.title} image placeholder`}
+          label={`Ảnh ${product.title}`}
           className={`aspect-[5/4] w-full rounded-lg ${toneClass}`}
         />
       )}
@@ -40,20 +49,20 @@ export function ProductCard({ product, toneClass }: ProductCardProps) {
         </span>
         {product.goldPurity && (
           <span className="rounded bg-[#faf5e6] px-1.5 py-0.5 font-medium text-[#795700]">
-            {product.goldPurity}
+            Vàng {product.goldPurity}
           </span>
         )}
       </div>
 
       <div className="mt-2 mb-3">
         <div className="flex flex-wrap items-center justify-between gap-1 text-sm font-semibold">
-          <span>${product.price}</span>
+          <span>{product.price > 0 ? formatVND(product.price) : 'Liên hệ báo giá'}</span>
           {product.discountPercent && (
             <span className={styles.discountBadge}>−{product.discountPercent}%</span>
           )}
         </div>
-        {originalPrice && (
-          <div className="text-xs text-muted line-through">${originalPrice}</div>
+        {originalPrice && product.price > 0 && (
+          <div className="text-xs text-muted line-through">{formatVND(originalPrice)}</div>
         )}
       </div>
 
@@ -63,7 +72,7 @@ export function ProductCard({ product, toneClass }: ProductCardProps) {
           onClick={() => addItem(product)}
           className="inline-flex min-h-9 w-full items-center justify-center rounded-md border border-[#d6cfc2] px-3 text-xs font-medium text-ink hover:bg-[#faf5e6]"
         >
-          Add to Bag
+          Thêm vào giỏ
         </button>
       </div>
     </article>

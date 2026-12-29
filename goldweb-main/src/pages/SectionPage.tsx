@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { GoldPriceSection } from '@/features/gold-prices/GoldPriceSection';
 import { ProductCategories } from '@/features/products/ProductCategories';
 import type { Product, ProductCategorySlug } from '@/types/product.types';
 
@@ -16,7 +17,7 @@ export function SectionPage({ page }: SectionPageProps) {
       heroSlot={null}
       onSelectProduct={setSelectedProduct}
       showHeaderBanner={false}
-      fitViewport={page === 'products'}
+      fitViewport={false}
     >
       {page === 'products' && (
         <>
@@ -24,9 +25,7 @@ export function SectionPage({ page }: SectionPageProps) {
           <ProductCategories
             activeCategory={activeCategory}
             onChangeCategory={setActiveCategory}
-            onOpenDetail={setSelectedProduct}
           />
-          
         </>
       )}
     </MainLayout>

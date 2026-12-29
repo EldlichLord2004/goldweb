@@ -7,9 +7,9 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { useCart } from '@/context/CartContext';
 import { CARD_TONES } from '@/data/products.mock';
 import { CartDialog } from '@/features/cart/CartDialog';
-import { BlogSection } from '@/features/editorial/BlogSection';
+// import { BlogSection } from '@/features/editorial/BlogSection';
 import { EditorialSection } from '@/features/editorial/EditorialSection';
-import { GoldPriceSection } from '@/features/gold-prices/GoldPriceSection';
+// import { GoldPriceSection } from '@/features/gold-prices/GoldPriceSection';
 import { CollectionHighlights } from '@/features/hero/CollectionHighlights';
 import { HeroCarousel } from '@/features/hero/HeroCarousel';
 import { DiscountSection } from '@/features/products/DiscountSection';
@@ -39,18 +39,15 @@ export function HomePage() {
   };
 
   return (
-    <MainLayout
-      heroSlot={<HeroCarousel />}
-      onSelectProduct={openProductModal}
-    >
+    <MainLayout heroSlot={<HeroCarousel />} onSelectProduct={openProductModal}>
       <CollectionHighlights />
 
-      <DiscountSection onOpenDetail={openProductModal} />
+      <DiscountSection />
 
       <EditorialSection
         id="about"
         title="Về chúng tôi"
-        spacing="mt-14 scroll-mt-56 sm:mt-[7vw] lg:scroll-mt-48"
+        spacing="mt-14 scroll-mt-28 sm:mt-[7vw] xl:scroll-mt-20"
       >
         <p className="mt-3 max-w-[28rem] text-sm leading-relaxed text-muted sm:text-base">
           Bộ sưu tập của chúng tôi quy tụ các mẫu vòng tay, dây chuyền và bông tai vàng chuẩn tuổi.
@@ -69,7 +66,6 @@ export function HomePage() {
       <ProductCategories
         activeCategory={activeCategory}
         onChangeCategory={setActiveCategory}
-        onOpenDetail={openProductModal}
       />
 
       {/* <BlogSection

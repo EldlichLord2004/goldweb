@@ -6,7 +6,7 @@ import type { Product } from '@/types/product.types';
 import { CountdownTimer } from './CountdownTimer';
 import { ProductCard } from './ProductCard';
 
-export function DiscountSection({ onOpenDetail }: { onOpenDetail: (product: Product) => void }) {
+export function DiscountSection() {
   const [deals, setDeals] = useState<Product[]>([]);
 
   useEffect(() => {
@@ -30,7 +30,6 @@ export function DiscountSection({ onOpenDetail }: { onOpenDetail: (product: Prod
             key={product.id}
             product={product}
             toneClass={CARD_TONES[index % CARD_TONES.length]}
-            onOpenDetail={onOpenDetail}
           />
         ))}
       </div>
