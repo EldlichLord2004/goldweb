@@ -36,7 +36,11 @@ export function HomePage() {
   };
 
   return (
-    <MainLayout heroSlot={null} onSelectProduct={openProductModal}>
+    <MainLayout
+      heroSlot={null}
+      onSelectProduct={openProductModal}
+      showHeaderBanner
+    >
       <CollectionHighlights />
 
       <DiscountSection />
