@@ -3,6 +3,7 @@ import { CONTAINER_WRAP } from '@/components/layout/Header';
 import { PRODUCT_CATEGORIES } from '@/data/products.mock';
 import { productService } from '@/services/productService';
 import type { Product, ProductCategorySlug } from '@/types/product.types';
+import { matchesProductSearch, normalizeSearchText } from '@/utils/productSearch';
 
 const PAGE_SIZE = 16;
 
@@ -89,14 +90,11 @@ export function ProductCatalog() {
     };
   }, []);
 
-  const query = searchQuery.trim().toLocaleLowerCase('vi');
+  const query = normalizeSearchText(searchQuery);
 
   const filteredProducts = products.filter((product) => {
     const matchesCategory = activeCategory === 'all' || product.category === activeCategory;
-    const matchesQuery =
-      !query ||
-      product.title.toLocaleLowerCase('vi').includes(query) ||
-      (product.code ?? '').toLocaleLowerCase('vi').includes(query);
+    const matchesQuery = matchesProductSearch(product, query);
     return matchesCategory && matchesQuery;
   });
 
@@ -107,7 +105,7 @@ export function ProductCatalog() {
   );
 
   return (
-    <section className={`${CONTAINER_WRAP} py-8 pb-28 sm:py-12 sm:pb-24`} aria-label="Danh sách sản phẩm">
+    <section className={`${CONTAINER_WRAP} py-8 pb-6 sm:py-12 sm:pb-8`} aria-label="Danh sách sản phẩm">
       <div className="mb-6 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="mb-2 text-xs font-semibold tracking-[0.22em] text-[#8b6700] uppercase">
@@ -227,6 +225,16 @@ export function ProductCatalog() {
           </button>
         </nav>
       )}
+
+      <button
+        type="button"
+        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        className="mx-auto mt-6 block min-h-11 items-center justify-center gap-2 rounded-full border border-[#d7cfbf] bg-white px-5 text-sm font-medium whitespace-nowrap text-ink transition hover:border-[#a67100] hover:bg-[#faf5e6]"
+        aria-label="Quay về đầu trang"
+      >
+        <span aria-hidden="true">↑</span>
+        Quay về đầu trang
+      </button>
     </section>
   );
 }

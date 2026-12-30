@@ -1,5 +1,6 @@
 import { MOCK_DEALS, MOCK_PRODUCTS } from '@/data/products.mock';
 import type { Product, ProductCategorySlug } from '@/types/product.types';
+import { matchesProductSearch } from '@/utils/productSearch';
 
 const GAS_URL = import.meta.env.VITE_CAREER_WEBHOOK_URL;
 const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
@@ -123,9 +124,8 @@ export const productService = {
   },
 
   async searchProducts(keyword: string): Promise<Product[]> {
-    const q = keyword.trim().toLowerCase();
-    if (!q) return [];
+    if (!keyword.trim()) return [];
     const all = await fetchAllProducts();
-    return [...MOCK_DEALS, ...all].filter((p) => p.title.toLowerCase().includes(q));
+    return [...MOCK_DEALS, ...all].filter((product) => matchesProductSearch(product, keyword));
   },
 };
