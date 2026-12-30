@@ -3,10 +3,13 @@ import { CONTAINER_WRAP } from '@/components/layout/Header';
 import { CARD_TONES } from '@/data/products.mock';
 
 const HIGHLIGHTS = [
-  { title: 'Vòng tay thiết kế', tall: true },
-  { title: 'Chế tác tinh xảo', tall: false },
-  { title: 'Dây chuyền thanh lịch', tall: false },
-  { title: 'Bông tai hiện đại', tall: true },
+  { title: 'Vòng tay thiết kế', tall: true, placement: 'sm:col-start-1 sm:row-start-1' },
+  { title: 'Chế tác tinh xảo', tall: false, placement: 'sm:col-start-2 sm:row-start-1' },
+  { title: 'Dây chuyền thanh lịch', tall: false, placement: 'sm:col-start-3 sm:row-start-1' },
+  { title: 'Bông tai hiện đại', tall: true, placement: 'col-start-2 row-start-1 sm:col-start-3 sm:row-start-2' },
+  { title: 'Nhẫn vàng tinh tế', tall: false, placement: 'sm:col-start-2 sm:row-start-2' },
+  { title: 'Trang sức thanh lịch', tall: false, placement: 'sm:col-start-1 sm:row-start-3' },
+  { title: 'Phụ kiện nổi bật', tall: false, placement: 'sm:col-start-2 sm:row-start-3' },
 ];
 
 export function CollectionHighlights() {
@@ -20,7 +23,7 @@ export function CollectionHighlights() {
           key={item.title}
           className={`relative isolate overflow-hidden rounded-xl ${
             item.tall ? 'min-h-40 sm:row-span-2 sm:aspect-[1.10]' : 'aspect-[2.29]'
-          } ${index === 3 ? 'col-start-2 row-start-1 sm:col-start-3' : ''}`}
+          } ${item.placement}`}
         >
           <Placeholder
             label={`Ảnh ${item.title}`}

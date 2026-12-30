@@ -70,6 +70,19 @@ export const MOCK_DEALS: Product[] = [
     inStock: true,
     description: 'Mặt dây chuyền tròn chạm khắc thủ công kết hợp dây mảnh thanh lịch.',
   },
+  {
+    id: 'deal-05',
+    slug: 'nhan-vang-18k-uu-dai-05',
+    title: 'Nhẫn vàng 18K 05',
+    category: 'rings',
+    price: 7200000,
+    discountPercent: 12,
+    rating: 4.8,
+    goldPurity: '18K',
+    weightGram: 2.8,
+    inStock: true,
+    description: 'Nhẫn vàng 18K thiết kế thanh lịch, điểm nhấn tinh tế để đeo hằng ngày.',
+  },
 ];
 
 const categoryPrices: Record<ProductCategorySlug, number[]> = {
