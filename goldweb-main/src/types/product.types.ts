@@ -11,12 +11,12 @@ export interface Product {
   id: string;
   slug: string;
   title: string;
+  code?: string; // Thêm dòng này
   category: ProductCategorySlug;
   price: number;
   discountPercent?: number;
   rating: number;
   imageUrl?: string;
-  // Các trường đặc thù ngành vàng (sẵn sàng cho DB sau này)
   goldPurity?: '24K' | '18K' | '14K' | '10K';
   weightGram?: number;
   inStock: boolean;
