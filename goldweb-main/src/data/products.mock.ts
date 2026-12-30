@@ -1,8 +1,8 @@
 import type { Product, ProductCategorySlug } from '@/types/product.types';
 
 export const PRODUCT_CATEGORIES: { slug: ProductCategorySlug; label: string }[] = [
-  { slug: 'earrings', label: 'Bông' },
-  { slug: 'necklaces', label: 'Dây' },
+  { slug: 'earrings', label: 'Bông tai' },
+  { slug: 'necklaces', label: 'Dây chuyền' },
   { slug: 'bracelets', label: 'Lắc' },
   { slug: 'pendants', label: 'Mặt' },
   { slug: 'rings', label: 'Nhẫn' },
