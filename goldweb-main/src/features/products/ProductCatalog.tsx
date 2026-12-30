@@ -1,31 +1,105 @@
-import { useState } from "react";
-import { CONTAINER_WRAP } from "@/components/layout/Header";
-import { PRODUCT_CATEGORIES } from "@/data/products.mock";
-import products from "@/data/products.catalog.json";
-import type { ProductCategorySlug } from "@/types/product.types";
+import { useEffect, useState } from 'react';
+import { CONTAINER_WRAP } from '@/components/layout/Header';
+import { PRODUCT_CATEGORIES } from '@/data/products.mock';
+import { productService } from '@/services/productService';
+import type { Product, ProductCategorySlug } from '@/types/product.types';
 
 const PAGE_SIZE = 16;
 
-const productImages = import.meta.glob<string>("../../../Ảnh sản phẩm/*.jpg", {
-  eager: true,
-  query: "?url",
-  import: "default",
-});
+function CatalogCard({ product }: { product: Product }) {
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [product.imageUrl]);
+
+  // Nếu title có kèm "(mã)" ở cuối thì tách gọn để hiển thị dòng Mã sản phẩm riêng ở dưới
+  const displayName =
+    product.code && product.title.endsWith(`(${product.code})`)
+      ? product.title.slice(0, -`(${product.code})`.length).trim()
+      : product.title;
+
+  return (
+    <article className="overflow-hidden rounded-xl border border-[#e5dfd3] bg-white shadow-[0_4px_16px_#342a160d] transition duration-200 hover:-translate-y-1 hover:shadow-[0_12px_28px_#342a1618]">
+      {product.imageUrl && !imgError ? (
+        <img
+          src={product.imageUrl}
+          alt={displayName}
+          loading="lazy"
+          onError={() => setImgError(true)}
+          className="aspect-[4/3] w-full bg-[#f7f5f0] object-contain"
+        />
+      ) : (
+        <div className="grid aspect-[4/3] place-items-center bg-[#f7f5f0] text-sm text-muted">
+          Chưa có ảnh sản phẩm
+        </div>
+      )}
+
+      <div className="p-3 sm:p-4">
+        <div className="flex items-start justify-between gap-2">
+          <h2 className="line-clamp-2 min-h-10 text-sm leading-5 font-semibold text-ink sm:text-base">
+            {displayName}
+          </h2>
+          {product.goldPurity && (
+            <span className="shrink-0 rounded bg-[#faf5e6] px-1.5 py-0.5 text-xs font-medium text-[#795700]">
+              {product.goldPurity}
+            </span>
+          )}
+        </div>
+        {product.code && (
+          <p className="mt-2 text-xs text-muted sm:text-sm">
+            Mã sản phẩm: <span className="font-medium text-ink">{product.code}</span>
+          </p>
+        )}
+      </div>
+    </article>
+  );
+}
 
 export function ProductCatalog() {
-  const [activeCategory, setActiveCategory] = useState<ProductCategorySlug | "all">("all");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const [activeCategory, setActiveCategory] = useState<ProductCategorySlug | 'all'>('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [pageIndex, setPageIndex] = useState(0);
-  const query = searchQuery.trim().toLocaleLowerCase("vi");
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError('');
+
+    productService
+      .getProducts()
+      .then((data) => {
+        if (active) setProducts(data);
+      })
+      .catch((err: unknown) => {
+        if (active) {
+          setError(err instanceof Error ? err.message : 'Không thể tải danh sách sản phẩm.');
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const query = searchQuery.trim().toLocaleLowerCase('vi');
 
   const filteredProducts = products.filter((product) => {
-    const matchesCategory = activeCategory === "all" || product.category === activeCategory;
+    const matchesCategory = activeCategory === 'all' || product.category === activeCategory;
     const matchesQuery =
       !query ||
-      product.name.toLocaleLowerCase("vi").includes(query) ||
-      product.code.toLocaleLowerCase("vi").includes(query);
+      product.title.toLocaleLowerCase('vi').includes(query) ||
+      (product.code ?? '').toLocaleLowerCase('vi').includes(query);
     return matchesCategory && matchesQuery;
   });
+
   const pageCount = Math.ceil(filteredProducts.length / PAGE_SIZE);
   const visibleProducts = filteredProducts.slice(
     pageIndex * PAGE_SIZE,
@@ -33,15 +107,18 @@ export function ProductCatalog() {
   );
 
   return (
-    <section className={`${CONTAINER_WRAP} py-8 sm:py-12`} aria-label="Danh sách sản phẩm">
+    <section className={`${CONTAINER_WRAP} py-8 pb-28 sm:py-12 sm:pb-24`} aria-label="Danh sách sản phẩm">
       <div className="mb-6 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="mb-2 text-xs font-semibold tracking-[0.22em] text-[#8b6700] uppercase">
             Kim Thành 1
           </p>
           <h1 className="font-serif text-3xl font-semibold text-ink sm:text-4xl">Sản phẩm</h1>
-          <p className="mt-2 text-sm text-muted">Khám phá các mẫu trang sức trong bộ sưu tập của chúng tôi.</p>
+          <p className="mt-2 text-sm text-muted">
+            Khám phá các mẫu trang sức trong bộ sưu tập của chúng tôi.
+          </p>
         </div>
+
         <div className="w-full sm:max-w-xs">
           <label className="block">
             <span className="sr-only">Tìm theo tên hoặc mã sản phẩm</span>
@@ -57,7 +134,7 @@ export function ProductCatalog() {
             />
           </label>
           <p className="mt-2 text-right text-xs text-muted">
-            Không tìm thấy sản phẩm đang cần?{" "}
+            Không tìm thấy sản phẩm đang cần?{' '}
             <a
               href="/contact"
               className="font-semibold text-[#8b6700] underline underline-offset-2 hover:text-ink"
@@ -69,11 +146,11 @@ export function ProductCatalog() {
       </div>
 
       <div
-        role="group"  
+        role="group"
         aria-label="Lọc theo loại trang sức"
         className="mb-6 flex gap-2 overflow-x-auto pb-2"
       >
-        {[{ slug: "all" as const, label: "Tất cả" }, ...PRODUCT_CATEGORIES].map(
+        {[{ slug: 'all' as const, label: 'Tất cả' }, ...PRODUCT_CATEGORIES].map(
           ({ slug, label }) => {
             const selected = activeCategory === slug;
             return (
@@ -87,8 +164,8 @@ export function ProductCatalog() {
                 }}
                 className={`min-h-10 shrink-0 rounded-full border px-4 text-sm font-medium transition ${
                   selected
-                    ? "border-[#10251f] bg-[#10251f] text-white"
-                    : "border-[#d7cfbf] bg-white text-ink hover:border-[#a67100] hover:bg-[#faf5e6]"
+                    ? 'border-[#10251f] bg-[#10251f] text-white'
+                    : 'border-[#d7cfbf] bg-white text-ink hover:border-[#a67100] hover:bg-[#faf5e6]'
                 }`}
               >
                 {label}
@@ -99,43 +176,24 @@ export function ProductCatalog() {
       </div>
 
       <p className="mb-4 text-sm text-muted" aria-live="polite">
-        {filteredProducts.length} sản phẩm
+        {loading ? 'Đang tải sản phẩm...' : `${filteredProducts.length} sản phẩm`}
       </p>
 
-      {visibleProducts.length > 0 ? (
+      {loading ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
-          {visibleProducts.map((product) => {
-            const imageUrl = productImages[`../../../Ảnh sản phẩm/${product.imageId}.jpg`];
-            return (
-              <article
-                key={product.id}
-                className="overflow-hidden rounded-xl border border-[#e5dfd3] bg-white shadow-[0_4px_16px_#342a160d] transition duration-200 hover:-translate-y-1 hover:shadow-[0_12px_28px_#342a1618]"
-              >
-                {imageUrl ? (
-                  <img
-                    src={imageUrl}
-                    alt={product.name}
-                    loading="lazy"
-                    className="aspect-[4/3] w-full bg-[#f7f5f0] object-contain"
-                  />
-                ) : (
-                  <div className="grid aspect-[4/3] place-items-center bg-[#f7f5f0] text-sm text-muted">
-                    Chưa có ảnh sản phẩm
-                  </div>
-                )}
-                <div className="p-3 sm:p-4">
-                  <h2 className="line-clamp-2 min-h-10 text-sm leading-5 font-semibold text-ink sm:text-base">
-                    {product.name}
-                  </h2>
-                  {product.code && (
-                    <p className="mt-2 text-xs text-muted sm:text-sm">
-                      Mã sản phẩm: <span className="font-medium text-ink">{product.code}</span>
-                    </p>
-                  )}
-                </div>
-              </article>
-            );
-          })}
+          {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+            <div key={n} className="h-56 animate-pulse rounded-xl border border-[#e5dfd3] bg-white" />
+          ))}
+        </div>
+      ) : error ? (
+        <p role="alert" className="rounded-lg border border-[#e8c6c2] bg-white py-8 text-center text-sm text-[#8f281b]">
+          {error}
+        </p>
+      ) : visibleProducts.length > 0 ? (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+          {visibleProducts.map((product) => (
+            <CatalogCard key={product.id} product={product} />
+          ))}
         </div>
       ) : (
         <p className="rounded-lg border border-dashed border-[#d7cfbf] py-12 text-center text-sm text-muted">
