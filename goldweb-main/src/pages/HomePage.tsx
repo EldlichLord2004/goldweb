@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Icon } from '@/components/common/Icon';
 import { Modal } from '@/components/common/Modal';
 import { Placeholder } from '@/components/common/Placeholder';
 import { GOLD_BUTTON_CLASS } from '@/components/layout/Header';
@@ -8,10 +7,8 @@ import { useCart } from '@/context/CartContext';
 import { CARD_TONES } from '@/data/products.mock';
 import { CartDialog } from '@/features/cart/CartDialog';
 // import { BlogSection } from '@/features/editorial/BlogSection';
-import { EditorialSection } from '@/features/editorial/EditorialSection';
 // import { GoldPriceSection } from '@/features/gold-prices/GoldPriceSection';
 import { CollectionHighlights } from '@/features/hero/CollectionHighlights';
-import { HeroCarousel } from '@/features/hero/HeroCarousel';
 import { DiscountSection } from '@/features/products/DiscountSection';
 import { ProductCategories } from '@/features/products/ProductCategories';
 import { JewelryShowcase } from '@/features/showcase/JewelryShowcase';
@@ -39,7 +36,7 @@ export function HomePage() {
   };
 
   return (
-    <MainLayout heroSlot={<HeroCarousel />} onSelectProduct={openProductModal}>
+    <MainLayout heroSlot={null} onSelectProduct={openProductModal}>
       <CollectionHighlights />
 
       <DiscountSection />
@@ -61,21 +58,6 @@ export function HomePage() {
           setInfoDialog({ title: article.title, description: article.excerpt })
         }
       /> */}
-      <EditorialSection
-        id="about"
-        title="Về chúng tôi"
-        spacing="mt-14 scroll-mt-28 sm:mt-[7vw] xl:scroll-mt-20"
-      >
-        <p className="mt-3 max-w-[28rem] text-sm leading-relaxed text-muted sm:text-base">
-          Bộ sưu tập của chúng tôi quy tụ các mẫu vòng tay, dây chuyền và bông tai vàng chuẩn tuổi.
-          Khám phá từ những thiết kế tối giản đeo hằng ngày đến các tuyệt tác nổi bật cho dịp trọng
-          đại.
-        </p>
-        <a href="#showcase" className={`${GOLD_BUTTON_CLASS} mt-5`}>
-          Khám phá bộ sưu tập <Icon name="arrow" />
-        </a>
-      </EditorialSection>
-
       <Modal
         open={!!infoDialog}
         title={infoDialog?.title ?? ''}
