@@ -1,53 +1,220 @@
 @use '@/styles/variables' as *;
 
-.panel {
+$bg-deep-green: #142622;
+$bg-card-green: #1a302b;
+$accent-gold: #d4af37;
+$text-light: #f6f2e8;
+
+.flowerSection {
+  color: $bg-deep-green;
+}
+
+.stageWrapper {
   position: relative;
-  isolation: isolate;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  min-width: 0;
-  overflow: hidden;
-  border-radius: $radius-card;
-  background-color: #24221c;
+  align-items: center;
+  gap: 2rem;
+}
+
+.stage {
+  position: relative;
+  width: min(100%, 44rem);
+  aspect-ratio: 1 / 1;
+  margin-inline: auto;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba($accent-gold, 0.08) 0%, rgba($bg-deep-green, 0.02) 60%, transparent 72%);
+
+  @media (max-width: 639px) {
+    width: min(100%, 24rem);
+  }
+}
+
+.orbitSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.orbitRing {
+  fill: none;
+  stroke: rgba($accent-gold, 0.35);
+  stroke-width: 1;
+  stroke-dasharray: 4 6;
+}
+
+.orbitLine {
+  stroke: rgba($bg-deep-green, 0.14);
+  stroke-width: 1;
+}
+
+.node {
+  position: absolute;
+  left: calc(50% + var(--tx, 0%));
+  top: calc(50% + var(--ty, 0%));
+  width: clamp(5.5rem, 15vw, 8.25rem);
+  height: clamp(5.5rem, 15vw, 8.25rem);
+  padding: 0;
+  border: 2px solid rgba($accent-gold, 0.55);
+  border-radius: 50%;
+  background-color: $bg-card-green;
   color: #fff;
-  min-height: 10rem;
-  transition: flex-grow 0.5s ease, min-height 0.5s ease;
-
-  @media (min-width: 768px) {
-    flex-basis: 0;
-    flex-grow: 1;
-    min-height: 0;
-  }
-
-  &.expanded {
-    min-height: 20rem;
-
-    @media (min-width: 768px) {
-      flex-grow: 2.45;
-      min-height: 0;
-    }
-  }
-}
-
-.detailsWrap {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.5s ease;
-
-  .expanded & {
-    grid-template-rows: 1fr;
-  }
-}
-
-.detailsInner {
-  min-height: 0;
   overflow: hidden;
-  opacity: 0;
-  transition: opacity 0.2s ease;
+  cursor: pointer;
+  transform: translate(-50%, -50%) scale(1);
+  transition:
+    left 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+  box-shadow: 0 10px 26px rgba($bg-deep-green, 0.22);
 
-  .expanded & {
-    opacity: 1;
-    transition: opacity 0.4s ease 0.1s;
+  &:focus-visible {
+    outline: 2px solid $accent-gold;
+    outline-offset: 4px;
   }
+
+  // Hover chỉ áp dụng cho cánh ở ngoài rìa: sáng lên và phóng to nhẹ
+  &:not(.isCenter):hover {
+    border-color: $accent-gold;
+    box-shadow:
+      0 0 0 4px rgba($accent-gold, 0.2),
+      0 14px 32px rgba($bg-deep-green, 0.32);
+    transform: translate(-50%, -50%) scale(1.09);
+    z-index: 15;
+  }
+}
+
+.isCenter {
+  width: clamp(12.5rem, 34vw, 20rem);
+  height: clamp(12.5rem, 34vw, 20rem);
+  border-width: 3px;
+  border-color: $accent-gold;
+  box-shadow:
+    0 0 0 6px rgba($accent-gold, 0.14),
+    0 22px 48px rgba($bg-deep-green, 0.36);
+  z-index: 20;
+}
+
+.hasDescription .nodeScrim {
+  background: rgba($bg-deep-green, 0.76);
+}
+
+.hasDescription .nodeLabel {
+  padding-bottom: 5rem;
+}
+
+.centerAction {
+  position: absolute;
+  top: calc(50% + clamp(2.75rem, 8.5vw, 4.5rem));
+  left: 50%;
+  z-index: 21;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+
+.nodeImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.6s ease;
+
+  .node:not(.isCenter):hover & {
+    transform: scale(1.06);
+  }
+}
+
+.nodeScrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba($bg-deep-green, 0.92) 0%,
+    rgba($bg-deep-green, 0.55) 45%,
+    rgba($bg-deep-green, 0.18) 100%
+  );
+}
+
+.nodeLabel {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 0.45rem;
+  padding: 0.75rem;
+  text-align: center;
+  font-weight: 500;
+  line-height: 1.25;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.nodeDescription {
+  max-width: 16rem;
+  color: rgba(#fff, 0.92);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.35;
+
+  @media (min-width: 640px) {
+    font-size: 0.875rem;
+  }
+}
+
+.nodePrice {
+  border: 1px solid rgba($accent-gold, 0.6);
+  border-radius: 999px;
+  background: rgba($accent-gold, 0.16);
+  color: $accent-gold;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-shadow: none;
+  white-space: nowrap;
+}
+
+.logoNode {
+  background: radial-gradient(circle at 35% 30%, #244039 0%, $bg-deep-green 75%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+.logoMark {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: $accent-gold;
+}
+
+.logoSub {
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: $text-light;
+  opacity: 0.85;
+}
+
+.detailCard {
+  width: min(100%, 42rem);
+  border-radius: $radius-card;
+  border: 1px solid rgba($accent-gold, 0.4);
+  background-color: $bg-deep-green;
+  color: $text-light;
+  padding: 1.25rem;
+  box-shadow: 0 18px 40px rgba($bg-deep-green, 0.16);
+  transition: opacity 0.3s ease, transform 0.3s ease;
 }
