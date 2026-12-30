@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Modal } from '@/components/common/Modal';
+import { copyTextToClipboard } from '@/utils/clipboard';
 import { GOLD_BUTTON_CLASS } from './Header';
 
 const ADDRESSES = [
@@ -9,8 +10,8 @@ const ADDRESSES = [
     mapUrl: 'https://maps.app.goo.gl/mU8CShPaE4Jzmxzn7',
   },
 ];
-const HOTLINES = [{ id: 'main-hotline', value: '0901 234 567' }];
-const EMAILS = [{ id: 'customer-care', value: 'lienhe@kimhoan.vn' }];
+const HOTLINES = [{ id: 'main-hotline', value: '0945998678' }];
+const EMAILS = [{ id: 'customer-care', value: 'kimthanh1.tuyendung@gmail.com' }];
 
 type FooterNotice = 'map' | 'copied' | 'copy-error' | null;
 
@@ -19,37 +20,8 @@ export function Footer() {
   const [selectedMapUrl, setSelectedMapUrl] = useState('');
 
   const copyHotline = async (phoneNumber: string) => {
-    if (window.isSecureContext && navigator.clipboard?.writeText) {
-      try {
-        await navigator.clipboard.writeText(phoneNumber);
-        setNotice('copied');
-        return;
-      } catch (error) {
-        console.warn('Clipboard API không khả dụng, thử phương án sao chép dự phòng:', error);
-      }
-    }
-
     try {
-      const input = document.createElement('textarea');
-      input.value = phoneNumber;
-      input.setAttribute('readonly', '');
-      input.style.position = 'fixed';
-      input.style.left = '-9999px';
-      document.body.appendChild(input);
-      let copied = false;
-      try {
-        input.focus();
-        input.select();
-        input.setSelectionRange(0, phoneNumber.length);
-        copied = document.execCommand('copy');
-      } finally {
-        input.remove();
-      }
-
-      if (!copied) {
-        throw new Error('Clipboard copy command returned false');
-      }
-
+      await copyTextToClipboard(phoneNumber);
       setNotice('copied');
     } catch (error) {
       console.error('Không thể sao chép số hotline:', error);

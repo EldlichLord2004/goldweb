@@ -6,6 +6,7 @@ import { careerService, type JobItem } from '@/services/careerService';
 import type { CareerSubmissionPayload } from '@/types/career.types';
 
 const AUTO_SYNC_INTERVAL_MS = 10_000;
+const INITIAL_SYNC_DELAY_MS = 1_000;
 const AVAILABILITIES = ['Toàn thời gian', 'Bán thời gian', 'Linh hoạt theo ca'] as const;
 type Availability = (typeof AVAILABILITIES)[number];
 
@@ -71,7 +72,6 @@ export function CareersPage() {
       availability: [...job.availability],
     })),
   );
-  const [loadingJobs, setLoadingJobs] = useState(true);
   const [jobsError, setJobsError] = useState('');
 
   const [selectedRole, setSelectedRole] = useState('all');
@@ -83,44 +83,52 @@ export function CareersPage() {
   const [submitError, setSubmitError] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
-  const loadJobs = useCallback(async (silent = false) => {
-    if (!silent) {
-      setLoadingJobs(true);
-      setJobsError('');
-    }
-
+  const loadJobs = useCallback(async () => {
     try {
       const data = await careerService.getJobs();
-      setJobs((prev) => (JSON.stringify(prev) === JSON.stringify(data) ? prev : data));
-      if (silent) setJobsError('');
+      const jobsByTitle = new Map(
+        data.map((job) => [job.title.trim().toLocaleLowerCase(), job]),
+      );
+      const syncedJobs = JOBS.map((job) => {
+        const syncedJob = jobsByTitle.get(job.title.trim().toLocaleLowerCase());
+        return syncedJob
+          ? { ...syncedJob, id: job.id, title: job.title }
+          : {
+              id: job.id,
+              title: job.title,
+              description: job.description,
+              availability: [...job.availability],
+            };
+      });
+
+      setJobs((prev) =>
+        JSON.stringify(prev) === JSON.stringify(syncedJobs) ? prev : syncedJobs,
+      );
+      setJobsError('');
     } catch (err) {
-      if (!silent) {
-        setJobsError(
-          err instanceof Error ? err.message : 'Không thể tải danh sách công việc từ Google Sheet.',
-        );
-      } else {
-        console.warn('Đồng bộ ngầm danh sách việc làm thất bại:', err);
-      }
-    } finally {
-      if (!silent) {
-        setLoadingJobs(false);
-      }
+      setJobsError(
+        err instanceof Error ? err.message : 'Không thể tải danh sách công việc từ Google Sheet.',
+      );
     }
   }, []);
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    void loadJobs(false);
+    let initialSyncStarted = false;
+    const initialSyncTimeout = window.setTimeout(() => {
+      initialSyncStarted = true;
+      void loadJobs();
+    }, INITIAL_SYNC_DELAY_MS);
 
     const intervalId = window.setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        void loadJobs(true);
+      if (initialSyncStarted && document.visibilityState === 'visible') {
+        void loadJobs();
       }
     }, AUTO_SYNC_INTERVAL_MS);
 
     const handleFocusOrVisible = () => {
-      if (document.visibilityState === 'visible') {
-        void loadJobs(true);
+      if (initialSyncStarted && document.visibilityState === 'visible') {
+        void loadJobs();
       }
     };
 
@@ -128,6 +136,7 @@ export function CareersPage() {
     document.addEventListener('visibilitychange', handleFocusOrVisible);
 
     return () => {
+      window.clearTimeout(initialSyncTimeout);
       window.clearInterval(intervalId);
       window.removeEventListener('focus', handleFocusOrVisible);
       document.removeEventListener('visibilitychange', handleFocusOrVisible);
@@ -437,9 +446,7 @@ export function CareersPage() {
           )}
 
           <p className="mt-5 border-t border-[#d7cbb4] pt-4 text-sm text-muted">
-            {loadingJobs
-              ? `Đang cập nhật · ${filteredJobs.length} vị trí`
-              : `Tìm thấy ${filteredJobs.length} vị trí phù hợp`}
+            Tìm thấy {filteredJobs.length} vị trí phù hợp
           </p>
         </aside>
 
@@ -454,7 +461,7 @@ export function CareersPage() {
               </p>
               <button
                 type="button"
-                onClick={() => void loadJobs(false)}
+                onClick={() => void loadJobs()}
                 className="min-h-10 rounded-md border border-[#c9c1b2] px-3 font-medium hover:bg-[#faf5e6]"
               >
                 Thử lại

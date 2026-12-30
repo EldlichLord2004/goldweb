@@ -1,23 +1,40 @@
 import { useState, type FormEvent } from 'react';
 import { Modal } from '@/components/common/Modal';
 import { Header, GOLD_BUTTON_CLASS } from '@/components/layout/Header';
+import { copyTextToClipboard } from '@/utils/clipboard';
 import { formatVND } from '@/utils/format';
 import type { Product } from '@/types/product.types';
 
 const CONTACT_CONTAINER = 'mx-auto w-[calc(100%-2.5rem)] max-w-[1200px] sm:w-[88%] xl:w-[82%]';
 const CONTACT_ADDRESS = '485 Đường Tỉnh Lộ 10, Phường An Lạc, TP.HCM';
 const CONTACT_EMAIL = 'kimthanh1.tuyendung@gmail.com';
-const CONTACT_PHONE = '0901 234 567';
-const CONTACT_API_ENDPOINT = '/api/contact';
+const CONTACT_PHONE = '0945998678';
 const GOOGLE_MAPS_URL = 'https://maps.app.goo.gl/arBsd3YnUt9EiM2i9';
 const GOOGLE_MAPS_EMBED_URL =
   'https://maps.google.com/maps?q=10.757213,106.6188554&z=17&output=embed';
 
 type SubmitStatus = 'idle' | 'sending' | 'sent' | 'error';
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
 export function ContactPage() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [submitStatus, setSubmitStatus] = useState<SubmitStatus>('idle');
+  const [phoneCopyStatus, setPhoneCopyStatus] = useState<'copied' | 'error' | null>(null);
+  const [submitError, setSubmitError] = useState('');
+  const [formLoadedAt] = useState(() => Date.now());
+
+  const handleCopyPhone = async () => {
+    try {
+      await copyTextToClipboard(CONTACT_PHONE);
+      setPhoneCopyStatus('copied');
+    } catch (error) {
+      console.error('Không thể sao chép số điện thoại:', error);
+      setPhoneCopyStatus('error');
+    }
+  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -26,28 +43,53 @@ export function ContactPage() {
     const value = (name: string) => String(values.get(name) ?? '').trim();
 
     setSubmitStatus('sending');
+    setSubmitError('');
 
     try {
-      const response = await fetch(CONTACT_API_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: value('name'),
-          phone: value('phone'),
-          email: value('email'),
-          subject: value('subject'),
-          message: value('message'),
-        }),
-      });
+      let response: Response;
+      try {
+        response = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: value('name'),
+            phone: value('phone'),
+            email: value('email'),
+            message: value('message'),
+            website: value('website'),
+            formLoadedAt,
+          }),
+        });
+      } catch {
+        throw new Error('Không thể kết nối dịch vụ gửi thư. Vui lòng thử lại sau.');
+      }
 
-      if (!response.ok) {
-        throw new Error(`Contact API returned ${response.status}`);
+      if (!response.headers.get('content-type')?.includes('application/json')) {
+        throw new Error('Dịch vụ gửi thư chưa được kích hoạt trên máy chủ.');
+      }
+
+      let result: unknown;
+      try {
+        result = await response.json();
+      } catch {
+        throw new Error('Phản hồi từ dịch vụ gửi thư không hợp lệ.');
+      }
+
+      if (!response.ok || !isRecord(result) || result.ok !== true) {
+        const message =
+          isRecord(result) && typeof result.message === 'string'
+            ? result.message
+            : 'Chưa thể gửi lời nhắn. Vui lòng thử lại sau.';
+        throw new Error(message);
       }
 
       form.reset();
       setSubmitStatus('sent');
     } catch (error) {
       console.error('Không thể gửi biểu mẫu liên hệ:', error);
+      setSubmitError(
+        error instanceof Error ? error.message : 'Không thể gửi lời nhắn. Vui lòng thử lại sau.',
+      );
       setSubmitStatus('error');
     }
   };
@@ -87,12 +129,25 @@ export function ContactPage() {
                   <span className="text-xs font-semibold tracking-wide text-[#806118] uppercase">
                     Hotline
                   </span>
-                  <a
-                    href="tel:+84901234567"
-                    className="hover:text-[#8a6500] hover:underline"
+                  <button
+                    type="button"
+                    aria-label={`Sao chép số điện thoại: ${CONTACT_PHONE}`}
+                    className="cursor-pointer text-left underline-offset-2 hover:text-[#8a6500] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+                    onClick={() => void handleCopyPhone()}
                   >
                     {CONTACT_PHONE}
-                  </a>
+                  </button>
+                  {phoneCopyStatus && (
+                    <span
+                      role="status"
+                      className="col-start-2 text-xs text-muted"
+                      aria-live="polite"
+                    >
+                      {phoneCopyStatus === 'copied'
+                        ? 'Đã sao chép số điện thoại.'
+                        : 'Không thể sao chép số điện thoại. Vui lòng thử lại.'}
+                    </span>
+                  )}
                 </p>
                 <p className="grid grid-cols-[5rem_minmax(0,1fr)] items-baseline gap-2 py-2.5">
                   <span className="text-xs font-semibold tracking-wide text-[#806118] uppercase">
@@ -135,7 +190,7 @@ export function ContactPage() {
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-muted">
                 Quý khách vui lòng điền thông tin vào mẫu bên dưới và gửi góp ý hoặc thắc mắc cho
-                Kim Thành 1. Chúng tôi sẽ phản hồi qua email trong thời gian sớm nhất.
+                Kim Thành 1. Vui lòng cung cấp số điện thoại để chúng tôi liên hệ lại.
               </p>
 
               <form
@@ -166,32 +221,23 @@ export function ContactPage() {
                     type="tel"
                     autoComplete="tel"
                     required
+                    maxLength={24}
+                    pattern="\+?[\d\s().-]{7,24}"
+                    title="Nhập số điện thoại hợp lệ."
                     className="min-h-10 w-full rounded-md border border-[#dedbd3] bg-[#fdfdfc] px-3 text-sm outline-none transition focus:border-[#b88b19] focus:bg-white focus:ring-2 focus:ring-[#b88b19]/20"
                   />
                 </div>
 
                 <div>
                   <label htmlFor="contact-email" className="mb-1 block text-sm font-medium">
-                    Email <span aria-hidden="true">*</span>
+                    Email <span className="font-normal text-muted">(không bắt buộc)</span>
                   </label>
                   <input
                     id="contact-email"
                     name="email"
                     type="email"
                     autoComplete="email"
-                    required
-                    className="min-h-10 w-full rounded-md border border-[#dedbd3] bg-[#fdfdfc] px-3 text-sm outline-none transition focus:border-[#b88b19] focus:bg-white focus:ring-2 focus:ring-[#b88b19]/20"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="contact-subject" className="mb-1 block text-sm font-medium">
-                    Tiêu đề
-                  </label>
-                  <input
-                    id="contact-subject"
-                    name="subject"
-                    type="text"
+                    maxLength={254}
                     className="min-h-10 w-full rounded-md border border-[#dedbd3] bg-[#fdfdfc] px-3 text-sm outline-none transition focus:border-[#b88b19] focus:bg-white focus:ring-2 focus:ring-[#b88b19]/20"
                   />
                 </div>
@@ -205,22 +251,32 @@ export function ContactPage() {
                     name="message"
                     required
                     rows={5}
+                    maxLength={5000}
                     className="min-h-28 w-full resize-y rounded-md border border-[#dedbd3] bg-[#fdfdfc] px-3 py-2.5 text-sm outline-none transition focus:border-[#b88b19] focus:bg-white focus:ring-2 focus:ring-[#b88b19]/20 lg:min-h-24"
                   />
                 </div>
 
+                <div
+                  aria-hidden="true"
+                  className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden"
+                >
+                  <label htmlFor="contact-website">Website</label>
+                  <input
+                    id="contact-website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                  />
+                </div>
                 {submitStatus === 'sent' && (
                   <p role="status" className="col-span-full text-sm font-medium text-green-800">
-                    Thông tin của quý khách đã được gửi thành công.
+                    Lời nhắn đã được gửi thành công. Cảm ơn quý khách đã liên hệ.
                   </p>
                 )}
                 {submitStatus === 'error' && (
                   <p role="alert" className="col-span-full text-sm leading-relaxed text-red-800">
-                    Chưa thể gửi thông tin lúc này. Quý khách có thể liên hệ trực tiếp qua{' '}
-                    <a className="font-medium underline" href={`mailto:${CONTACT_EMAIL}`}>
-                      {CONTACT_EMAIL}
-                    </a>
-                    .
+                    {submitError}
                   </p>
                 )}
 
@@ -257,6 +313,7 @@ export function ContactPage() {
           </div>
         )}
       </Modal>
+
     </div>
   );
 }
