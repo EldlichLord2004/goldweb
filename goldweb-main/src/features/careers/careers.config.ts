@@ -47,7 +47,7 @@ export const APPLICATION_SECTIONS: ApplicationSectionConfig[] = [
       {
         name: 'availability',
         label: 'Hình thức làm việc',
-        options: ['Toàn thời gian (Full-time)', 'Bán thời gian (Part-time)', 'Linh hoạt theo ca'],
+        options: ['Toàn thời gian (Full-time)', 'Bán thời gian (Part-time)'],
       },
     ],
   },
