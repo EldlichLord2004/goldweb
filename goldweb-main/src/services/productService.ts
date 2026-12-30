@@ -17,12 +17,18 @@ interface SheetProductRow {
 }
 
 const CATEGORY_MAP: Record<string, ProductCategorySlug> = {
+  'bông': 'earrings',
   'bông tai': 'earrings',
+  'dây': 'necklaces',
   'dây chuyền': 'necklaces',
   'lắc': 'bracelets',
+  'lắc tay': 'bracelets',
   'mặt': 'pendants',
+  'mặt dây': 'pendants',
+  'mặt dây chuyền': 'pendants',
   'nhẫn': 'rings',
   'vòng': 'bangles',
+  'vòng tay': 'bangles',
   'sản phẩm khác': 'others',
 };
 
