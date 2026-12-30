@@ -1,4 +1,31 @@
 import type { Product, ProductCategorySlug } from '@/types/product.types';
+import photo1 from '@/photo/1.jpg';
+import photo17 from '@/photo/17.jpg';
+import photo49 from '@/photo/49.jpg';
+import photo122 from '@/photo/122.jpg';
+import photo147 from '@/photo/147.jpg';
+import photo161 from '@/photo/161.jpg';
+import photo163 from '@/photo/163.jpg';
+import photo178 from '@/photo/178.jpg';
+import photo182 from '@/photo/182.jpg';
+import photo221 from '@/photo/221.jpg';
+import photo282 from '@/photo/282.jpg';
+import photo303 from '@/photo/303.jpg';
+
+export const PHOTO_URLS = [
+  photo1,
+  photo17,
+  photo49,
+  photo122,
+  photo147,
+  photo161,
+  photo163,
+  photo178,
+  photo182,
+  photo221,
+  photo282,
+  photo303,
+];
 
 export const PRODUCT_CATEGORIES: { slug: ProductCategorySlug; label: string }[] = [
   { slug: 'earrings', label: 'Bông tai' },
@@ -26,6 +53,7 @@ export const MOCK_DEALS: Product[] = [
     price: 4250000,
     discountPercent: 21,
     rating: 4.8,
+    imageUrl: photo1,
     goldPurity: '18K',
     weightGram: 3.5,
     inStock: true,
@@ -39,6 +67,7 @@ export const MOCK_DEALS: Product[] = [
     price: 5600000,
     discountPercent: 8,
     rating: 4.7,
+    imageUrl: photo122,
     goldPurity: '18K',
     weightGram: 4.2,
     inStock: true,
@@ -52,6 +81,7 @@ export const MOCK_DEALS: Product[] = [
     price: 6150000,
     discountPercent: 9,
     rating: 4.5,
+    imageUrl: photo147,
     goldPurity: '24K',
     weightGram: 3.1,
     inStock: true,
@@ -65,6 +95,7 @@ export const MOCK_DEALS: Product[] = [
     price: 8900000,
     discountPercent: 8,
     rating: 4.9,
+    imageUrl: photo178,
     goldPurity: '24K',
     weightGram: 5.8,
     inStock: true,
@@ -78,6 +109,7 @@ export const MOCK_DEALS: Product[] = [
     price: 7200000,
     discountPercent: 12,
     rating: 4.8,
+    imageUrl: photo221,
     goldPurity: '18K',
     weightGram: 2.8,
     inStock: true,

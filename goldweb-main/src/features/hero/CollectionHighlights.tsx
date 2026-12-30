@@ -1,6 +1,6 @@
-import { Placeholder } from '@/components/common/Placeholder';
+import { useState } from 'react';
 import { CONTAINER_WRAP } from '@/components/layout/Header';
-import { CARD_TONES } from '@/data/products.mock';
+import { CARD_TONES, PHOTO_URLS } from '@/data/products.mock';
 
 const HIGHLIGHTS = [
   { title: 'Vòng tay thiết kế', tall: true, placement: 'sm:col-start-1 sm:row-start-1' },
@@ -11,6 +11,32 @@ const HIGHLIGHTS = [
   { title: 'Trang sức thanh lịch', tall: false, placement: 'sm:col-start-1 sm:row-start-3' },
   { title: 'Phụ kiện nổi bật', tall: false, placement: 'sm:col-start-2 sm:row-start-3' },
 ];
+
+function CollectionHighlightImage({
+  src,
+  alt,
+  toneClass,
+}: {
+  src: string;
+  alt: string;
+  toneClass: string;
+}) {
+  const [imgError, setImgError] = useState(false);
+
+  if (imgError) {
+    return <div className={`absolute inset-0 ${toneClass}`} role="img" aria-label={alt} />;
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      onError={() => setImgError(true)}
+      className="absolute inset-0 h-full w-full object-cover"
+    />
+  );
+}
 
 export function CollectionHighlights() {
   return (
@@ -25,10 +51,10 @@ export function CollectionHighlights() {
             item.tall ? 'min-h-40 sm:row-span-2 sm:aspect-[1.10]' : 'aspect-[2.29]'
           } ${item.placement}`}
         >
-          <Placeholder
-            label={`Ảnh ${item.title}`}
-            compact
-            className={`absolute inset-0 ${CARD_TONES[index % CARD_TONES.length]}`}
+          <CollectionHighlightImage
+            src={PHOTO_URLS[index % PHOTO_URLS.length]}
+            alt={item.title}
+            toneClass={CARD_TONES[index % CARD_TONES.length]}
           />
           {item.tall && (
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#272419] via-[#272419]/95 to-transparent px-2 pt-7 pb-2 text-white sm:px-5 sm:pb-4">
