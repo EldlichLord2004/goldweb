@@ -13,7 +13,7 @@ export function CollectionHighlights() {
   return (
     <section
       aria-label="Điểm nhấn bộ sưu tập"
-      className={`${CONTAINER_WRAP} relative -mt-20 grid grid-cols-2 gap-2 rounded-[20px] border border-[#eeeae4] bg-white p-3 shadow-[0_6px_24px_#2420181a] sm:-mt-[9.25vw] sm:grid-cols-3 sm:gap-5 sm:p-[2.15vw]`}
+      className={`${CONTAINER_WRAP} relative grid grid-cols-2 gap-2 rounded-[20px] border border-[#eeeae4] bg-white p-3 shadow-[0_6px_24px_#2420181a] sm:grid-cols-3 sm:gap-5 sm:p-[2.15vw]`}
     >
       {HIGHLIGHTS.map((item, index) => (
         <div
