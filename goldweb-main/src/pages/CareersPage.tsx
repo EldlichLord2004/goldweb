@@ -7,7 +7,7 @@ import type { CareerSubmissionPayload } from '@/types/career.types';
 
 const AUTO_SYNC_INTERVAL_MS = 10_000;
 const INITIAL_SYNC_DELAY_MS = 1_000;
-const AVAILABILITIES = ['Toàn thời gian', 'Bán thời gian', 'Linh hoạt theo ca'] as const;
+const AVAILABILITIES = ['Toàn thời gian', 'Bán thời gian'] as const;
 type Availability = (typeof AVAILABILITIES)[number];
 
 interface Job {
@@ -30,7 +30,7 @@ const JOBS: Job[] = [
     title: 'Kế toán tổng hợp',
     description:
       'Quản lý sổ sách, báo cáo tài chính và hỗ trợ các vấn đề liên quan đến thuế, đảm bảo tuân thủ quy định pháp luật',
-    availability: ['Toàn thời gian', 'Linh hoạt theo ca'],
+    availability: ['Toàn thời gian'],
   },
   // {
   //   id: 'customer-care',
