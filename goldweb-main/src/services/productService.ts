@@ -64,8 +64,9 @@ function mapSheetRowToProduct(row: SheetProductRow, index: number): Product {
     id: `sp-${row.sttRieng || index}`,
     slug: `sp-${row.sttRieng || index}`,
     title: row.maRieng ? `${baseName} (${row.maRieng})` : `${baseName} #${row.sttRieng}`,
+    code: row.maRieng, // Thêm dòng này
     category,
-    price: 0, // Bảng Sheet hiện chưa có cột giá bán
+    price: 0,
     rating: 4.9,
     imageUrl: buildCloudinaryUrl(row),
     goldPurity: purity,
