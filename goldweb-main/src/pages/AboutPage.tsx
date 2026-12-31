@@ -104,7 +104,7 @@ export function AboutPage() {
                   <div className="about-item relative mx-auto mb-4 grid size-28 place-items-center sm:size-36">
                     <div
                       aria-hidden="true"
-                      className="absolute inset-0 rounded-full border-2 border-[#f2d77f] bg-[#10251f] shadow-[0_0_0_8px_#c69b3224,0_16px_40px_#74540f55]"
+                      className="absolute inset-0 rounded-full border-2 border-[#f2d77f] bg-[#c68a00] shadow-[0_0_0_8px_#c69b3224,0_16px_40px_#74540f55]"
                     />
                     <div
                       aria-hidden="true"

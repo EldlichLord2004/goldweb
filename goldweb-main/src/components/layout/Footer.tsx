@@ -33,7 +33,7 @@ export function Footer() {
     <>
       <footer
         id="contact"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#587367] bg-[#05271f] px-3 py-1.5 text-white shadow-[0_-4px_16px_#0000001a] sm:px-5"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#c9a84d] bg-[#ead49b] px-3 py-1.5 text-[#272827] shadow-[0_-4px_16px_#0000001a] sm:px-5"
       >
         <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-0.5 text-xs leading-4 sm:grid-cols-[1fr_auto_1fr] sm:gap-4 sm:text-sm sm:leading-5">
           <div className="min-w-0 text-center sm:text-left">

@@ -52,7 +52,7 @@ export function Header({ onSelectProduct, showBanner = true }: HeaderProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full bg-[#10251f] text-white shadow-[0_4px_18px_#00000026]">
+      <header className="sticky top-0 z-50 w-full bg-[#ead49b] text-[#272827] shadow-[0_4px_18px_#00000026]">
         <div className="mx-auto grid w-[calc(100%-2rem)] max-w-[1440px] grid-cols-2 items-center gap-x-4 gap-y-2 py-2 xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
           <div className="col-start-1 row-start-1 w-full max-w-[220px] justify-self-start">
             <ProductSearch onSelectProduct={onSelectProduct} />
@@ -69,7 +69,7 @@ export function Header({ onSelectProduct, showBanner = true }: HeaderProps) {
                     key={item.label}
                     type="button"
                     className={`inline-grid min-h-11 shrink-0 place-items-center transition-colors ${
-                      newsOpen ? 'font-semibold text-gold' : 'font-medium hover:text-gold'
+                      newsOpen ? 'font-semibold text-[#6f5000]' : 'font-medium hover:text-[#6f5000]'
                     }`}
                     onClick={() => setNewsOpen(true)}
                   >
@@ -87,7 +87,7 @@ export function Header({ onSelectProduct, showBanner = true }: HeaderProps) {
                   href={item.href}
                   aria-current={isActive ? 'page' : undefined}
                   className={`inline-grid min-h-11 place-items-center transition-colors ${
-                    isActive ? 'font-semibold text-gold' : 'font-medium hover:text-gold'
+                    isActive ? 'font-semibold text-[#6f5000]' : 'font-medium hover:text-[#6f5000]'
                   }`}
                 >
                   {item.label}
@@ -106,7 +106,7 @@ export function Header({ onSelectProduct, showBanner = true }: HeaderProps) {
               <Icon name="bag" className="size-5" />
               <span className="hidden sm:inline">Giỏ hàng</span>
               {totalItems > 0 && (
-                <span className="grid min-w-5 place-items-center rounded-full bg-[#10251f] px-1 text-xs font-bold text-white">
+                <span className="grid min-w-5 place-items-center rounded-full bg-[#272827] px-1 text-xs font-bold text-[#fffaf0]">
                   {totalItems}
                 </span>
               )}
@@ -120,16 +120,16 @@ export function Header({ onSelectProduct, showBanner = true }: HeaderProps) {
         </div>
 
         {showBanner && (
-          <div className="relative isolate flex h-[88px] w-full items-center justify-center overflow-hidden bg-[#10251f]">
+          <div className="relative isolate flex h-[88px] w-full items-center justify-center overflow-hidden bg-[#ead49b]">
           <div
             aria-hidden="true"
             className="absolute inset-0 scale-105 bg-cover bg-center blur-[2px]"
             style={{
               backgroundImage:
-                'url("https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?auto=format&fit=crop&w=1600&q=85")',
+                'url("https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=1600&q=85")',
             }}
           />
-          <div aria-hidden="true" className="absolute inset-0 bg-[#10251f]/60" />
+          <div aria-hidden="true" className="absolute inset-0 bg-[#1f1a12]/68" />
           <div className={`${CONTAINER_WRAP} relative py-1 text-center text-white`}>
             <p className="text-2xl leading-7 font-extrabold tracking-[.08em] text-[#fff8e4] drop-shadow-[0_2px_4px_#000] sm:text-3xl sm:leading-8">
               KIM THÀNH 1

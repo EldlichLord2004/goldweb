@@ -23,7 +23,7 @@ export function MainLayout({
     <div id="top" className={`bg-white text-ink ${fitViewport ? 'h-dvh overflow-hidden' : ''}`}>
       <Header onSelectProduct={onSelectProduct} showBanner={showHeaderBanner} />
       {heroSlot && (
-        <div className="relative isolate bg-[#17201f] text-white">
+        <div className="relative isolate bg-[#c68a00] text-[#fffaf0]">
           <GeometricBg />
           {heroSlot}
         </div>

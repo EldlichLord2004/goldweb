@@ -50,7 +50,7 @@ export function JewelryShowcase({ onBrowseCategory }: JewelryShowcaseProps) {
       <div className="mb-3 flex shrink-0 items-center justify-center gap-4 sm:mb-4">
         <h2
           id="showcase-title"
-          className="text-center font-serif text-2xl font-semibold tracking-tight text-[#142622] sm:text-3xl"
+          className="text-center font-serif text-2xl font-semibold tracking-tight text-[#6f5000] sm:text-3xl"
         >
           Bộ sưu tập trưng bày
         </h2>
@@ -124,7 +124,7 @@ export function JewelryShowcase({ onBrowseCategory }: JewelryShowcaseProps) {
                 >
                   {failedImages.includes(item.imageKey) ? (
                     <Placeholder
-                      className="absolute inset-0 bg-[#1a302b] text-[#f1ede4]"
+                      className="absolute inset-0 bg-[#a86f00] text-[#fffaf0]"
                       label={item.name}
                     />
                   ) : (
@@ -192,7 +192,7 @@ export function JewelryShowcase({ onBrowseCategory }: JewelryShowcaseProps) {
             </div>
           </div>
         ) : (
-          <p className="text-center text-sm text-[#142622]/75">
+          <p className="text-center text-sm text-[#6f5000]/75">
             Chạm vào một cánh hoa để xem chi tiết từng bộ sưu tập của Kim Thành 1.
           </p>
         )}

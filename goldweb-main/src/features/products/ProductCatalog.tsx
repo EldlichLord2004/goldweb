@@ -50,7 +50,7 @@ function CatalogCard({ product, highlighted }: { product: Product; highlighted: 
           className="aspect-[4/3] w-full bg-[#f7f5f0] object-contain"
         />
       ) : (
-        <div className="grid aspect-[4/3] place-items-center bg-[#f7f5f0] text-sm text-muted">
+        <div className="grid aspect-[4/3] place-items-center bg-[#fff8df] text-sm text-muted">
           Chưa có ảnh sản phẩm
         </div>
       )}
@@ -200,7 +200,7 @@ export function ProductCatalog() {
                 }}
                 className={`min-h-10 shrink-0 rounded-full border px-4 text-sm font-medium transition ${
                   selected
-                    ? 'border-[#10251f] bg-[#10251f] text-white'
+                    ? 'border-[#a86f00] bg-[#a86f00] text-[#fffaf0]'
                     : 'border-[#d7cfbf] bg-white text-ink hover:border-[#a67100] hover:bg-[#faf5e6]'
                 }`}
               >
