@@ -8,6 +8,7 @@ interface ContactMessage {
   name: string;
   phone: string;
   email: string;
+  subject: string;
   message: string;
   website: string;
   formLoadedAt: number;
@@ -42,10 +43,17 @@ function parseContactMessage(value: unknown): ContactMessage | null {
     return null;
   }
 
+  const cleanSubject =
+  typeof value.subject === 'string' && value.subject.trim()
+    ? value.subject.replace(/[\r\n]+/g, ' ').trim().slice(0, 120)
+    : 'Liên hệ chung';
+
+
   return {
-    name: name.trim(),
-    phone: phone.trim(),
+    name: name.replace(/[\r\n]+/g, ' ').trim(),
+    phone: phone.replace(/[\r\n]+/g, ' ').trim(),
     email: email.trim(),
+    subject: cleanSubject,
     message: message.trim(),
     website: website.trim(),
     formLoadedAt,
@@ -116,9 +124,12 @@ export async function handleContactRequest(
     return jsonResponse({ ok: false, message: 'Dịch vụ gửi thư chưa được cấu hình.' }, 500);
   }
 
+  const emailSubject = `[Kim Thành 1] ${contact.subject} — ${contact.name} (${contact.phone})`;
+
   const text = [
     'Khách hàng gửi lời nhắn từ website Kim Thành 1',
     '',
+    `Chủ đề: ${contact.subject}`,
     `Họ và tên: ${contact.name}`,
     `Số điện thoại: ${contact.phone || 'Không cung cấp'}`,
     `Email: ${contact.email || 'Không cung cấp'}`,

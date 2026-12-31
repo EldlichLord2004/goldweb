@@ -55,6 +55,7 @@ export function ContactPage() {
             name: value('name'),
             phone: value('phone'),
             email: value('email'),
+            subject: value('subject'),
             message: value('message'),
             website: value('website'),
             formLoadedAt,
@@ -240,6 +241,25 @@ export function ContactPage() {
                     maxLength={254}
                     className="min-h-10 w-full rounded-md border border-[#dedbd3] bg-[#fdfdfc] px-3 text-sm outline-none transition focus:border-[#b88b19] focus:bg-white focus:ring-2 focus:ring-[#b88b19]/20"
                   />
+                </div>
+
+                <div>
+                  <label htmlFor="contact-subject" className="mb-1 block text-sm font-medium">
+                    Chủ đề <span aria-hidden="true">*</span>
+                  </label>
+                  <select
+                    id="contact-subject"
+                    name="subject"
+                    required
+                    defaultValue="Tư vấn sản phẩm"
+                    className="min-h-10 w-full rounded-md border border-[#dedbd3] bg-[#fdfdfc] px-3 text-sm outline-none transition focus:border-[#b88b19] focus:bg-white focus:ring-2 focus:ring-[#b88b19]/20"
+                  >
+                    <option value="Tư vấn sản phẩm">Tư vấn sản phẩm</option>
+                    <option value="Đặt gia công vàng bạc">Đặt gia công vàng bạc</option>
+                    <option value="Dịch vụ cầm đồ">Dịch vụ cầm đồ</option>
+                    <option value="Bảo hành & Hậu mãi">Bảo hành & Hậu mãi</option>
+                    <option value="Góp ý / Khác">Góp ý / Khác</option>
+                  </select>
                 </div>
 
                 <div className="sm:col-span-2">

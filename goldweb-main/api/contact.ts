@@ -43,11 +43,12 @@ export async function POST(request: Request): Promise<Response> {
     return jsonResponse({ ok: false, message: 'Vui lòng kiểm tra lại thông tin đã nhập.' }, 400);
   }
 
-  const { name, phone, email, message, website, formLoadedAt } = payload;
+  const { name, phone, email, subject, message, website, formLoadedAt } = payload;
   if (
     typeof name !== 'string' ||
     typeof phone !== 'string' ||
     typeof email !== 'string' ||
+    typeof subject !== 'string' ||
     typeof message !== 'string' ||
     typeof website !== 'string' ||
     typeof formLoadedAt !== 'number'
@@ -55,9 +56,13 @@ export async function POST(request: Request): Promise<Response> {
     return jsonResponse({ ok: false, message: 'Vui lòng kiểm tra lại thông tin đã nhập.' }, 400);
   }
 
-  const cleanName = name.trim();
-  const cleanPhone = phone.trim();
+  const cleanName = name.replace(/[\r\n]+/g, ' ').trim();
+  const cleanPhone = phone.replace(/[\r\n]+/g, ' ').trim();
   const cleanEmail = email.trim();
+  const cleanSubject =
+    typeof subject === 'string' && subject.trim()
+      ? subject.replace(/[\r\n]+/g, ' ').trim().slice(0, 120)
+      : 'Liên hệ chung';
   const cleanMessage = message.trim();
 
   if (website.trim()) {
@@ -99,9 +104,12 @@ export async function POST(request: Request): Promise<Response> {
     return jsonResponse({ ok: false, message: 'Dịch vụ gửi thư chưa được cấu hình.' }, 500);
   }
 
+  const emailSubject = `[Kim Thành 1] ${cleanSubject} — ${cleanName} (${cleanPhone})`;
+
   const text = [
     'Khách hàng gửi lời nhắn từ website Kim Thành 1',
     '',
+    `Chủ đề: ${cleanSubject}`,
     `Họ và tên: ${cleanName}`,
     `Số điện thoại: ${cleanPhone}`,
     `Email: ${cleanEmail || 'Không cung cấp'}`,
@@ -121,7 +129,7 @@ export async function POST(request: Request): Promise<Response> {
         from: fromEmail,
         to: [recipientEmail],
         reply_to: cleanEmail || undefined,
-        subject: 'Liên hệ từ website Kim Thành 1',
+        subject: emailSubject,
         text,
       }),
     });
