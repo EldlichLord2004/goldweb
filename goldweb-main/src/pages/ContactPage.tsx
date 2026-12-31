@@ -222,7 +222,7 @@ export function ContactPage() {
                     autoComplete="tel"
                     required
                     maxLength={24}
-                    pattern="\+?[\d\s().-]{7,24}"
+                    pattern="\+?[\d\s\(\).\-]{7,24}"
                     title="Nhập số điện thoại hợp lệ."
                     className="min-h-10 w-full rounded-md border border-[#dedbd3] bg-[#fdfdfc] px-3 text-sm outline-none transition focus:border-[#b88b19] focus:bg-white focus:ring-2 focus:ring-[#b88b19]/20"
                   />
