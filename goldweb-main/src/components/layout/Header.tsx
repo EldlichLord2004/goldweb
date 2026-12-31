@@ -112,7 +112,7 @@ export function Header({ onSelectProduct, showBanner = true }: HeaderProps) {
               )}
             </button>
             <img
-              src="/kimthanhlogo.png"
+              src={`${import.meta.env.BASE_URL}kimthanhlogo.png`}
               alt="Logo Kim Thành 1"
               className="size-14 shrink-0 scale-110 rounded-full object-contain drop-shadow-[0_2px_6px_#00000080] sm:size-16"
             />

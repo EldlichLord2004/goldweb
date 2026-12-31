@@ -92,7 +92,7 @@ export function JewelryShowcase({ onBrowseCategory }: JewelryShowcaseProps) {
             }
           >
             <img
-              src="/kimthanhlogo.png"
+              src={`${import.meta.env.BASE_URL}kimthanhlogo.png`}
               alt="Logo Kim Thành 1"
               className={styles.logoImage}
             />
@@ -129,7 +129,7 @@ export function JewelryShowcase({ onBrowseCategory }: JewelryShowcaseProps) {
                     />
                   ) : (
                     <img
-                      src={`/showcase/${item.imageKey}.webp`}
+                      src={`${import.meta.env.BASE_URL}showcase/${item.imageKey}.webp`}
                       alt=""
                       loading="lazy"
                       className={styles.nodeImage}

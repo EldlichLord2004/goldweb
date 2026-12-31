@@ -204,7 +204,7 @@ export function DiscountSection() {
                 key={product.id}
                 type="button"
                 onClick={() => setActiveIndex(index)}
-                aria-label={`Chuyển tới ${product.name}`}
+                aria-label={`Chuyển tới ${product.title}`}
                 className={`h-1.5 rounded-full transition-all duration-300 ${
                   index === activeIndex
                     ? 'w-6 bg-amber-500'

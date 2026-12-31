@@ -115,7 +115,7 @@ export function AboutPage() {
                       className="absolute inset-5 rounded-full bg-[#fff8e6]/12 ring-1 ring-inset ring-[#f2d77f]/35"
                     />
                     <img
-                      src="/kimthanhlogo.png"
+                      src={`${import.meta.env.BASE_URL}kimthanhlogo.png`}
                       alt="Logo Kim Thành 1"
                       className="relative size-24 object-contain contrast-125 drop-shadow-[0_3px_8px_#000000aa] sm:size-28"
                     />
