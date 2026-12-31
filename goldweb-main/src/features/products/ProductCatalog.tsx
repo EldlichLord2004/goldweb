@@ -7,6 +7,18 @@ import { matchesProductSearch, normalizeSearchText } from '@/utils/productSearch
 
 const PAGE_SIZE = 16;
 
+const VALID_CATEGORIES = new Set<ProductCategorySlug>(
+  PRODUCT_CATEGORIES.map((item) => item.slug),
+);
+
+function getInitialCategory(): ProductCategorySlug | 'all' {
+  const param = new URLSearchParams(window.location.search).get('category');
+  if (param && VALID_CATEGORIES.has(param as ProductCategorySlug)) {
+    return param as ProductCategorySlug;
+  }
+  return 'all';
+}
+
 function CatalogCard({ product, highlighted }: { product: Product; highlighted: boolean }) {
   const [imgError, setImgError] = useState(false);
 
@@ -69,7 +81,7 @@ export function ProductCatalog() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const [activeCategory, setActiveCategory] = useState<ProductCategorySlug | 'all'>('all');
+  const [activeCategory, setActiveCategory] = useState<ProductCategorySlug | 'all'>(getInitialCategory);
   const [searchQuery, setSearchQuery] = useState('');
   const [pageIndex, setPageIndex] = useState(0);
   const highlightedProductId = new URLSearchParams(window.location.search).get('product');

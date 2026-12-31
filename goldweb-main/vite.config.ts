@@ -1,10 +1,11 @@
-import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type HtmlTagDescriptor, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import fs from 'node:fs'
 import path from 'node:path'
 
 import siteConfiguration from './.figma/make/site.json'
+import { handleContactRequest } from './src/server/contactHandler'
 
 
 // Vite config — https://vitejs.dev/config/
@@ -19,8 +20,9 @@ export default defineConfig(({ mode }) => {
       minify: !emitSourcemaps,
     },
     plugins: [
-react(),
+      react(),
       tailwindcss(),
+      localContactApiPlugin(mode),
       figmaSiteConfiguration(siteConfiguration),
       figmaPublicDirSync(),
       figmaErrorOverlayReplay(),
@@ -995,6 +997,61 @@ function figmaDependencyInstallReload(): Plugin {
               restarting = false
             })
         }, 150)
+      })
+    },
+  }
+}
+
+function localContactApiPlugin(mode: string): Plugin {
+  return {
+    name: 'local-contact-api',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        if (req.url?.split('?')[0] !== '/api/contact') return next()
+
+        try {
+          // Nạp tất cả biến môi trường từ .env / .env.local (kể cả biến không có tiền tố VITE_)
+          const env = loadEnv(mode, __dirname, '')
+
+          const headers = new Headers()
+          for (const [key, value] of Object.entries(req.headers)) {
+            if (Array.isArray(value)) {
+              value.forEach((v) => headers.append(key, v))
+            } else if (value !== undefined) {
+              headers.set(key, value)
+            }
+          }
+
+          let body: string | undefined
+          if (req.method && req.method !== 'GET' && req.method !== 'HEAD') {
+            const chunks: Buffer[] = []
+            for await (const chunk of req) {
+              chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk)
+            }
+            body = Buffer.concat(chunks).toString('utf8')
+          }
+
+          const webRequest = new Request('http://localhost/api/contact', {
+            method: req.method ?? 'GET',
+            headers,
+            body,
+          })
+
+          const webResponse = await handleContactRequest(webRequest, {
+            RESEND_API_KEY: env.RESEND_API_KEY,
+            RESEND_FROM_EMAIL: env.RESEND_FROM_EMAIL,
+            CONTACT_RECIPIENT_EMAIL: env.CONTACT_RECIPIENT_EMAIL,
+          })
+
+          res.statusCode = webResponse.status
+          webResponse.headers.forEach((value, key) => {
+            res.setHeader(key, value)
+          })
+          res.end(await webResponse.text())
+        } catch (err) {
+          next(err as Error)
+        }
       })
     },
   }

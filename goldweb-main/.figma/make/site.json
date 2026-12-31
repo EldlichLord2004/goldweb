@@ -1,1 +1,11 @@
-{}
+{
+  "title": "Kim Thành 1",
+  "description": "Chuyên trao đổi, mua bán, gia công các loại vàng 9999, 18K, 14K và dịch vụ cầm đồ lãi suất hấp dẫn.",
+  "language": "vi",
+  "icons": {
+    "icon": "/kimthanhlogo.png?v=2"
+  },
+  "openGraph": {
+    "image": "https://kimthanh1.vercel.app/kimthanhlogo.png"
+  }
+}

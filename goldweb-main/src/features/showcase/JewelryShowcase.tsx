@@ -156,14 +156,18 @@ export function JewelryShowcase({ onBrowseCategory }: JewelryShowcaseProps) {
                       onClick={(event) => {
                         event.stopPropagation();
                         onBrowseCategory(item.category);
-                        window.location.assign('/products');
+                        window.location.assign(
+                          `/products?category=${encodeURIComponent(item.category)}`,
+                        );
                       }}
                       onKeyDown={(event) => {
                         if (event.key === 'Enter' || event.key === ' ') {
                           event.preventDefault();
                           event.stopPropagation();
                           onBrowseCategory(item.category);
-                          window.location.assign('/products');
+                          window.location.assign(
+                            `/products?category=${encodeURIComponent(item.category)}`,
+                          );
                         }
                       }}
                       className={`${GOLD_BUTTON_CLASS} ${styles.centerAction} focus-visible:-outline-offset-4`}

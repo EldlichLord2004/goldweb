@@ -83,7 +83,7 @@ function buildCloudinaryUrl(row: SheetProductRow): string | undefined {
 }
 
 function mapSheetRowToProduct(row: SheetProductRow, index: number): Product {
-  const category = CATEGORY_MAP[row.loaiSp.toLowerCase()] ?? 'others';
+  const category = CATEGORY_MAP[row.loaiSp.trim().toLocaleLowerCase('vi')] ?? 'others';
   const baseName = row.tenChung || row.loaiSp || 'Trang sức';
   const purity = (['24K', '18K', '14K', '10K'].includes(row.tuoiVang)
     ? row.tuoiVang
