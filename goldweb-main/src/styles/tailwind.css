@@ -63,6 +63,33 @@
   box-shadow: 0 14px 32px #342a1614;
 }
 
+.about-fullpage-scroll {
+  height: calc(100dvh - 80px);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-behavior: smooth;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.about-fullpage-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.about-fullpage-section {
+  min-height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  padding-block: 1rem;
+  transition: opacity 280ms ease-out;
+}
+
+.about-fullpage-section:not(.about-visible) {
+  opacity: 0.82;
+}
+
 .home-fullpage-scroll {
   height: 100%;
   overflow-y: auto;
@@ -83,7 +110,7 @@
   scroll-snap-align: start;
   scroll-snap-stop: always;
   padding-block: 1rem;
-  transition: opacity 350ms ease-out;
+  transition: opacity 280ms ease-out;
 }
 
 @layer base {
@@ -118,6 +145,11 @@
     }
 
     .home-fullpage-scroll {
+      scroll-behavior: auto;
+      scroll-snap-type: none;
+    }
+
+    .about-fullpage-scroll {
       scroll-behavior: auto;
       scroll-snap-type: none;
     }

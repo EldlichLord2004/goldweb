@@ -55,7 +55,6 @@ const ABOUT_SECTIONS = [
 
 export function AboutPage() {
   const rootRef = useRef<HTMLDivElement>(null);
-  const sectionRefs = useRef<(HTMLElement | null)[]>([]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -77,61 +76,17 @@ export function AboutPage() {
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    let locked = false;
-    let resetTimer: number | undefined;
-
-    const handleWheel = (event: WheelEvent) => {
-      if (locked || Math.abs(event.deltaY) < 10) return;
-
-      const sections = sectionRefs.current.filter((section): section is HTMLElement => !!section);
-      if (!sections.length) return;
-
-      const currentIndex = sections.reduce(
-        (closest, section, index) =>
-          Math.abs(section.getBoundingClientRect().top) <
-          Math.abs(sections[closest].getBoundingClientRect().top)
-            ? index
-            : closest,
-        0,
-      );
-      const nextIndex =
-        event.deltaY > 0
-          ? Math.min(currentIndex + 1, sections.length - 1)
-          : Math.max(currentIndex - 1, 0);
-
-      if (nextIndex === currentIndex) return;
-
-      event.preventDefault();
-      locked = true;
-      sections[nextIndex].scrollIntoView({ behavior: 'smooth', block: 'start' });
-      window.clearTimeout(resetTimer);
-      resetTimer = window.setTimeout(() => {
-        locked = false;
-      }, 900);
-    };
-
-    window.addEventListener('wheel', handleWheel, { passive: false });
-    return () => {
-      window.removeEventListener('wheel', handleWheel);
-      window.clearTimeout(resetTimer);
-    };
-  }, []);
-
   return (
     <div ref={rootRef} className="min-h-screen bg-[#faf8f2] text-ink">
       <Header onSelectProduct={() => window.location.assign('/products')} showBanner={false} />
 
       <main>
-        <div className={CONTAINER_WRAP}>
+        <div className={`${CONTAINER_WRAP} about-fullpage-scroll`}>
           {ABOUT_SECTIONS.map((section, index) => (
             <section
               key={section.title}
-              ref={(element) => {
-                sectionRefs.current[index] = element;
-              }}
               data-about-animate
-              className="about-reveal flex min-h-[calc(100dvh-80px)] items-center justify-center py-3 text-center sm:min-h-[calc(100dvh-80px)] sm:py-4"
+              className="about-reveal about-fullpage-section flex items-center justify-center text-center"
               aria-labelledby={`about-section-${index}`}
             >
               <div className={`mx-auto ${index === 1 ? 'max-w-5xl' : 'max-w-4xl'} ${index === 0 ? 'scale-[.94] sm:scale-100' : ''}`}>
