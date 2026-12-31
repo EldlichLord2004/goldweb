@@ -9,12 +9,13 @@ const AUTO_SYNC_INTERVAL_MS = 10_000;
 const INITIAL_SYNC_DELAY_MS = 1_000;
 const AVAILABILITIES = ['Toàn thời gian', 'Bán thời gian'] as const;
 type Availability = (typeof AVAILABILITIES)[number];
+const REMOVED_AVAILABILITY = 'Linh hoạt theo ca';
 
 interface Job {
   id: string;
   title: string;
   description: string;
-  availability: Availability[];
+  availability: string[];
 }
 
 const JOBS: Job[] = [
@@ -32,27 +33,6 @@ const JOBS: Job[] = [
       'Quản lý sổ sách, báo cáo tài chính và hỗ trợ các vấn đề liên quan đến thuế, đảm bảo tuân thủ quy định pháp luật',
     availability: ['Toàn thời gian'],
   },
-  // {
-  //   id: 'customer-care',
-  //   title: 'Chăm sóc khách hàng',
-  //   description:
-  //     'Tiếp nhận câu hỏi, hỗ trợ khách hàng về sản phẩm và dịch vụ, đồng thời duy trì trải nghiệm mua sắm chu đáo.',
-  //   availability: ['Toàn thời gian', 'Linh hoạt theo ca'],
-  // },
-  // {
-  //   id: 'jewelry-crafts',
-  //   title: 'Thiết kế & Chế tác kim hoàn',
-  //   description:
-  //     'Tham gia thiết kế, gia công và hoàn thiện sản phẩm trang sức với sự tỉ mỉ và tinh thần trách nhiệm.',
-  //   availability: ['Toàn thời gian', 'Linh hoạt theo ca'],
-  // },
-  // {
-  //   id: 'store-manager',
-  //   title: 'Quản lý cửa hàng',
-  //   description:
-  //     'Điều phối hoạt động cửa hàng, hỗ trợ đội ngũ và đảm bảo chất lượng phục vụ khách hàng mỗi ngày.',
-  //   availability: ['Toàn thời gian'],
-  // },
 ];
 
 const FILE_ACCEPT =
@@ -69,7 +49,7 @@ export function CareersPage() {
       id: job.id,
       title: job.title,
       description: job.description,
-      availability: [...job.availability],
+      availability: job.availability.filter((item) => item !== REMOVED_AVAILABILITY),
     })),
   );
   const [jobsError, setJobsError] = useState('');
@@ -91,13 +71,16 @@ export function CareersPage() {
       );
       const syncedJobs = JOBS.map((job) => {
         const syncedJob = jobsByTitle.get(job.title.trim().toLocaleLowerCase());
+        const availability = (syncedJob?.availability ?? job.availability).filter(
+          (item) => item !== REMOVED_AVAILABILITY,
+        );
         return syncedJob
-          ? { ...syncedJob, id: job.id, title: job.title }
+          ? { ...syncedJob, id: job.id, title: job.title, availability }
           : {
               id: job.id,
               title: job.title,
               description: job.description,
-              availability: [...job.availability],
+              availability,
             };
       });
 
@@ -159,7 +142,11 @@ export function CareersPage() {
 
   const availableShifts = useMemo(() => {
     const set = new Set<string>();
-    jobs.forEach((job) => job.availability.forEach((item) => set.add(item)));
+    jobs.forEach((job) =>
+      job.availability
+        .filter((item) => item !== REMOVED_AVAILABILITY)
+        .forEach((item) => set.add(item)),
+    );
     return Array.from(set);
   }, [jobs]);
 
