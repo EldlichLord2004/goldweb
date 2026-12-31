@@ -63,10 +63,10 @@ $text-light: #f6f2e8;
   width: clamp(4.75rem, 12vw, 6.75rem);
   height: clamp(4.75rem, 12vw, 6.75rem);
   padding: 0;
-  border: 2px solid rgba($accent-gold, 0.55);
+  border: 2px solid rgba($accent-gold, 0.75);
   border-radius: 50%;
-  background-color: $bg-card-green;
-  color: #fff;
+  background-color: #faf4e4;
+  color: $bg-deep-green;
   overflow: hidden;
   cursor: pointer;
   transform: translate(-50%, -50%) scale(1);
@@ -78,19 +78,18 @@ $text-light: #f6f2e8;
     height 0.65s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.3s ease,
     border-color 0.3s ease;
-  box-shadow: 0 10px 26px rgba($bg-deep-green, 0.22);
+  box-shadow: 0 10px 26px rgba($bg-deep-green, 0.14);
 
   &:focus-visible {
     outline: 2px solid $accent-gold;
     outline-offset: 4px;
   }
 
-  // Hover chỉ áp dụng cho cánh ở ngoài rìa: sáng lên và phóng to nhẹ
   &:not(.isCenter):hover {
-    border-color: $accent-gold;
+    border-color: #b88b19;
     box-shadow:
-      0 0 0 4px rgba($accent-gold, 0.2),
-      0 14px 32px rgba($bg-deep-green, 0.32);
+      0 0 0 4px rgba($accent-gold, 0.28),
+      0 14px 32px rgba($bg-deep-green, 0.2);
     transform: translate(-50%, -50%) scale(1.09);
     z-index: 15;
   }
@@ -102,13 +101,17 @@ $text-light: #f6f2e8;
   border-width: 3px;
   border-color: $accent-gold;
   box-shadow:
-    0 0 0 6px rgba($accent-gold, 0.14),
-    0 22px 48px rgba($bg-deep-green, 0.36);
+    0 0 0 6px rgba($accent-gold, 0.18),
+    0 22px 48px rgba($bg-deep-green, 0.24);
   z-index: 20;
 }
 
 .hasDescription .nodeScrim {
-  background: rgba($bg-deep-green, 0.76);
+  background: radial-gradient(
+    circle,
+    rgba(255, 251, 240, 0.94) 0%,
+    rgba(247, 237, 209, 0.88) 100%
+  );
 }
 
 .hasDescription .nodeLabel {
@@ -134,6 +137,7 @@ $text-light: #f6f2e8;
   height: 100%;
   object-fit: cover;
   object-position: center;
+  filter: brightness(1.2) saturate(1.1);
   transition: transform 0.6s ease;
 
   .node:not(.isCenter):hover & {
@@ -144,11 +148,10 @@ $text-light: #f6f2e8;
 .nodeScrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba($bg-deep-green, 0.92) 0%,
-    rgba($bg-deep-green, 0.55) 45%,
-    rgba($bg-deep-green, 0.18) 100%
+  background: radial-gradient(
+    circle,
+    rgba(255, 250, 238, 0.84) 0%,
+    rgba(245, 233, 202, 0.78) 100%
   );
 }
 
@@ -163,16 +166,17 @@ $text-light: #f6f2e8;
   gap: 0.45rem;
   padding: 0.75rem;
   text-align: center;
-  font-weight: 500;
+  color: #142622;
+  font-weight: 600;
   line-height: 1.25;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  text-shadow: none;
 }
 
 .nodeDescription {
   max-width: 16rem;
-  color: rgba(#fff, 0.92);
+  color: #4b473e;
   font-size: 0.6875rem;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.25;
 
   @media (min-width: 640px) {
