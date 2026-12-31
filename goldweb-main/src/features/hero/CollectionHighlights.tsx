@@ -42,13 +42,13 @@ export function CollectionHighlights() {
   return (
     <section
       aria-label="Điểm nhấn bộ sưu tập"
-      className={`${CONTAINER_WRAP} relative grid grid-cols-2 gap-2 rounded-[20px] border border-[#eeeae4] bg-white p-3 shadow-[0_6px_24px_#2420181a] sm:grid-cols-3 sm:gap-5 sm:p-[2.15vw]`}
+      className={`${CONTAINER_WRAP} relative grid h-[62vh] min-h-[420px] max-h-[560px] grid-cols-2 grid-rows-3 gap-2 rounded-[20px] border border-[#eeeae4] bg-white p-3 shadow-[0_6px_24px_#2420181a] sm:grid-cols-3 sm:gap-5 sm:p-[1.6vw]`}
     >
       {HIGHLIGHTS.map((item, index) => (
         <div
           key={item.title}
-          className={`relative isolate overflow-hidden rounded-xl ${
-            item.tall ? 'min-h-40 sm:row-span-2 sm:aspect-[1.10]' : 'aspect-[2.29]'
+          className={`relative isolate h-full overflow-hidden rounded-xl ${
+            item.tall ? 'sm:row-span-2' : ''
           } ${item.placement}`}
         >
           <CollectionHighlightImage
@@ -60,7 +60,7 @@ export function CollectionHighlights() {
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#272419] via-[#272419]/95 to-transparent px-2 pt-7 pb-2 text-white sm:px-5 sm:pb-4">
               <h2 className="text-sm font-medium sm:text-base">{item.title}</h2>
               <a
-                href="#products"
+                href="/products"
                 className="mt-1 inline-flex min-h-11 items-center rounded border border-[#c1b9a1] bg-[#272419] px-2 text-sm hover:border-gold"
               >
                 Xem bộ sưu tập

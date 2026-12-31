@@ -7,6 +7,11 @@ $text-light: #f6f2e8;
 
 .flowerSection {
   color: $bg-deep-green;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 1.25rem;
 }
 
 .stageWrapper {
@@ -14,12 +19,13 @@ $text-light: #f6f2e8;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2rem;
+  min-height: 0;
 }
 
 .stage {
   position: relative;
-  width: min(100%, 44rem);
+  width: min(100%, 29rem);
+  max-height: calc(100dvh - 280px);
   aspect-ratio: 1 / 1;
   margin-inline: auto;
   border-radius: 50%;
@@ -54,8 +60,8 @@ $text-light: #f6f2e8;
   position: absolute;
   left: calc(50% + var(--tx, 0%));
   top: calc(50% + var(--ty, 0%));
-  width: clamp(5.5rem, 15vw, 8.25rem);
-  height: clamp(5.5rem, 15vw, 8.25rem);
+  width: clamp(4.75rem, 12vw, 6.75rem);
+  height: clamp(4.75rem, 12vw, 6.75rem);
   padding: 0;
   border: 2px solid rgba($accent-gold, 0.55);
   border-radius: 50%;
@@ -91,8 +97,8 @@ $text-light: #f6f2e8;
 }
 
 .isCenter {
-  width: clamp(12.5rem, 34vw, 20rem);
-  height: clamp(12.5rem, 34vw, 20rem);
+  width: clamp(8rem, 20vw, 11.5rem);
+  height: clamp(8rem, 20vw, 11.5rem);
   border-width: 3px;
   border-color: $accent-gold;
   box-shadow:
@@ -106,16 +112,19 @@ $text-light: #f6f2e8;
 }
 
 .hasDescription .nodeLabel {
-  padding-bottom: 5rem;
+  padding: 1.25rem 1.25rem 4.25rem;
 }
 
 .centerAction {
   position: absolute;
-  top: calc(50% + clamp(2.75rem, 8.5vw, 4.5rem));
+  top: calc(50% + clamp(2rem, 5vw, 2.75rem));
   left: 50%;
   z-index: 21;
   transform: translate(-50%, -50%);
   white-space: nowrap;
+  min-height: 1.75rem;
+  padding-inline: 0.625rem;
+  font-size: 0.625rem;
 }
 
 .nodeImage {
@@ -162,12 +171,12 @@ $text-light: #f6f2e8;
 .nodeDescription {
   max-width: 16rem;
   color: rgba(#fff, 0.92);
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   font-weight: 400;
-  line-height: 1.35;
+  line-height: 1.25;
 
   @media (min-width: 640px) {
-    font-size: 0.875rem;
+    font-size: 0.75rem;
   }
 }
 
@@ -187,25 +196,16 @@ $text-light: #f6f2e8;
 .logoNode {
   background: radial-gradient(circle at 35% 30%, #244039 0%, $bg-deep-green 75%);
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.25rem;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
 }
 
-.logoMark {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: $accent-gold;
-}
-
-.logoSub {
-  font-size: 0.6875rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: $text-light;
-  opacity: 0.85;
+.logoImage {
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45));
 }
 
 .detailCard {

@@ -4,7 +4,6 @@ import { Icon } from '@/components/common/Icon';
 import { Placeholder } from '@/components/common/Placeholder';
 import { CONTAINER_WRAP, GOLD_BUTTON_CLASS } from '@/components/layout/Header';
 import { SHOWCASE_ITEMS } from '@/data/showcase.mock';
-import { formatVND } from '@/utils/format';
 import type { ProductCategorySlug } from '@/types/product.types';
 
 interface JewelryShowcaseProps {
@@ -46,25 +45,15 @@ export function JewelryShowcase({ onBrowseCategory }: JewelryShowcaseProps) {
     <section
       id="showcase"
       aria-labelledby="showcase-title"
-      className={`${CONTAINER_WRAP} ${styles.flowerSection} mt-14 scroll-mt-6 sm:mt-[7vw]`}
+      className={`${CONTAINER_WRAP} ${styles.flowerSection} scroll-mt-6`}
     >
-      <div className="mb-6 flex items-center gap-4 sm:mb-8">
+      <div className="mb-3 flex shrink-0 items-center justify-center gap-4 sm:mb-4">
         <h2
           id="showcase-title"
-          className="text-2xl font-medium tracking-tight text-[#142622] sm:text-3xl"
+          className="text-center font-serif text-2xl font-semibold tracking-tight text-[#142622] sm:text-3xl"
         >
           Bộ sưu tập trưng bày
         </h2>
-        <span aria-hidden="true" className="flex-1 border-t border-[#d4af37]/50" />
-        {selectedIndex !== null && (
-          <button
-            type="button"
-            onClick={() => setSelectedIndex(null)}
-            className="text-sm font-medium text-[#142622] underline decoration-[#d4af37] underline-offset-4 transition hover:text-[#9c7d1a]"
-          >
-            Về tâm logo
-          </button>
-        )}
       </div>
 
       <div className={styles.stageWrapper}>
@@ -88,7 +77,6 @@ export function JewelryShowcase({ onBrowseCategory }: JewelryShowcaseProps) {
             ))}
           </svg>
 
-          {/* Nút Logo KIM THÀNH 1 */}
           <button
             type="button"
             onClick={() => setSelectedIndex(null)}
@@ -103,16 +91,11 @@ export function JewelryShowcase({ onBrowseCategory }: JewelryShowcaseProps) {
               } as React.CSSProperties
             }
           >
-            <span
-              className={`${styles.logoMark} ${
-                selectedIndex === null ? 'text-xl sm:text-3xl' : 'text-xs sm:text-sm'
-              }`}
-            >
-              KT1
-            </span>
-            <span className={styles.logoSub}>
-              {selectedIndex === null ? 'Kim Thành 1' : 'Trang chủ'}
-            </span>
+            <img
+              src="/kimthanhlogo.png"
+              alt="Logo Kim Thành 1"
+              className={styles.logoImage}
+            />
           </button>
 
           {/* Các cánh hoa sản phẩm (tự chia đều theo SHOWCASE_ITEMS) */}
@@ -158,29 +141,37 @@ export function JewelryShowcase({ onBrowseCategory }: JewelryShowcaseProps) {
                   <span aria-hidden="true" className={styles.nodeScrim} />
                   <span
                     className={`${styles.nodeLabel} ${
-                      isCenter ? 'text-base sm:text-2xl' : 'text-xs sm:text-sm'
+                      isCenter ? 'text-xs sm:text-base' : 'text-[11px] sm:text-xs'
                     }`}
                   >
                     <span>{item.name}</span>
                     {isCenter && (
                       <span className={styles.nodeDescription}>{item.description}</span>
                     )}
-                    {isCenter && (
-                      <span className={styles.nodePrice}>
-                        Từ {formatVND(item.startingPrice)}
-                      </span>
-                    )}
                   </span>
+                  {isCenter && (
+                    <span
+                      role="link"
+                      tabIndex={0}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onBrowseCategory(item.category);
+                        window.location.assign('/products');
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          onBrowseCategory(item.category);
+                          window.location.assign('/products');
+                        }
+                      }}
+                      className={`${GOLD_BUTTON_CLASS} ${styles.centerAction} focus-visible:-outline-offset-4`}
+                    >
+                      Khám phá ngay <Icon name="arrow" className="size-3" />
+                    </span>
+                  )}
                 </button>
-                {isCenter && (
-                  <a
-                    href="#products"
-                    onClick={() => onBrowseCategory(item.category)}
-                    className={`${GOLD_BUTTON_CLASS} ${styles.centerAction} focus-visible:-outline-offset-4`}
-                  >
-                    Khám phá ngay <Icon name="arrow" className="size-4" />
-                  </a>
-                )}
               </Fragment>
             );
           })}

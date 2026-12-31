@@ -59,7 +59,7 @@ export function HeroCarousel() {
         </p>
       </div>
 
-      <a href="#products" className={`${GOLD_BUTTON_CLASS} mt-5 min-w-[150px] sm:min-w-[220px]`}>
+      <a href="/products" className={`${GOLD_BUTTON_CLASS} mt-5 min-w-[150px] sm:min-w-[220px]`}>
         Mua ngay
       </a>
 

@@ -34,11 +34,14 @@ interface HeaderProps {
 export function Header({ onSelectProduct, showBanner = true }: HeaderProps) {
   const { totalItems } = useCart();
   const [noticeOpen, setNoticeOpen] = useState(false);
-  const [newsOpen, setNewsOpen] = useState(false);
+  const [newsOpen, setNewsOpen] = useState(() => window.location.hash === '#news');
   const [currentPath, setCurrentPath] = useState(getCurrentRoute);
 
   useEffect(() => {
-    const syncRoute = () => setCurrentPath(getCurrentRoute());
+    const syncRoute = () => {
+      setCurrentPath(getCurrentRoute());
+      if (window.location.hash === '#news') setNewsOpen(true);
+    };
     window.addEventListener('popstate', syncRoute);
     window.addEventListener('hashchange', syncRoute);
     return () => {
@@ -115,10 +118,9 @@ export function Header({ onSelectProduct, showBanner = true }: HeaderProps) {
             />
           </div>
         </div>
-      </header>
 
-      {showBanner && (
-        <div className="relative isolate flex h-[120px] w-full items-center justify-center overflow-hidden bg-[#10251f]">
+        {showBanner && (
+          <div className="relative isolate flex h-[88px] w-full items-center justify-center overflow-hidden bg-[#10251f]">
           <div
             aria-hidden="true"
             className="absolute inset-0 scale-105 bg-cover bg-center blur-[2px]"
@@ -129,7 +131,7 @@ export function Header({ onSelectProduct, showBanner = true }: HeaderProps) {
           />
           <div aria-hidden="true" className="absolute inset-0 bg-[#10251f]/60" />
           <div className={`${CONTAINER_WRAP} relative py-1 text-center text-white`}>
-            <p className="text-3xl leading-8 font-extrabold tracking-[.08em] text-[#fff8e4] drop-shadow-[0_2px_4px_#000] sm:text-4xl sm:leading-10">
+            <p className="text-2xl leading-7 font-extrabold tracking-[.08em] text-[#fff8e4] drop-shadow-[0_2px_4px_#000] sm:text-3xl sm:leading-8">
               KIM THÀNH 1
             </p>
             <div
@@ -147,8 +149,9 @@ export function Header({ onSelectProduct, showBanner = true }: HeaderProps) {
               </p>
             </div>
           </div>
-        </div>
-      )}
+          </div>
+        )}
+      </header>
 
       <Modal
         open={noticeOpen || newsOpen}

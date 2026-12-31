@@ -9,7 +9,6 @@ import { CartDialog } from '@/features/cart/CartDialog';
 // import { BlogSection } from '@/features/editorial/BlogSection';
 // import { GoldPriceSection } from '@/features/gold-prices/GoldPriceSection';
 import { CollectionHighlights } from '@/features/hero/CollectionHighlights';
-import { DiscountSection } from '@/features/products/DiscountSection';
 import { ProductCategories } from '@/features/products/ProductCategories';
 import { JewelryShowcase } from '@/features/showcase/JewelryShowcase';
 import { formatVND } from '@/utils/format';
@@ -40,14 +39,16 @@ export function HomePage() {
       heroSlot={null}
       onSelectProduct={openProductModal}
       showHeaderBanner
+      fitViewport
     >
-      <CollectionHighlights />
-
-      <DiscountSection />
-
-      
-
-      <JewelryShowcase onBrowseCategory={setActiveCategory} />
+      <div className="home-fullpage-scroll">
+        <div className="home-fullpage-section">
+          <CollectionHighlights />
+        </div>
+        <div className="home-fullpage-section">
+          <JewelryShowcase onBrowseCategory={setActiveCategory} />
+        </div>
+      </div>
 
       {/* <GoldPriceSection /> */}
 

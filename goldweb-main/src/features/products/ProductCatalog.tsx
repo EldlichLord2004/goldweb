@@ -7,7 +7,7 @@ import { matchesProductSearch, normalizeSearchText } from '@/utils/productSearch
 
 const PAGE_SIZE = 16;
 
-function CatalogCard({ product }: { product: Product }) {
+function CatalogCard({ product, highlighted }: { product: Product; highlighted: boolean }) {
   const [imgError, setImgError] = useState(false);
 
   useEffect(() => {
@@ -21,7 +21,14 @@ function CatalogCard({ product }: { product: Product }) {
       : product.title;
 
   return (
-    <article className="overflow-hidden rounded-xl border border-[#e5dfd3] bg-white shadow-[0_4px_16px_#342a160d] transition duration-200 hover:-translate-y-1 hover:shadow-[0_12px_28px_#342a1618]">
+    <article
+      id={`product-${product.id}`}
+      className={`overflow-hidden rounded-xl border bg-white shadow-[0_4px_16px_#342a160d] transition duration-200 hover:-translate-y-1 hover:shadow-[0_12px_28px_#342a1618] ${
+        highlighted
+          ? 'ring-4 ring-[#d4af37] ring-offset-4 border-[#d4af37]'
+          : 'border-[#e5dfd3]'
+      }`}
+    >
       {product.imageUrl && !imgError ? (
         <img
           src={product.imageUrl}
@@ -65,6 +72,7 @@ export function ProductCatalog() {
   const [activeCategory, setActiveCategory] = useState<ProductCategorySlug | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [pageIndex, setPageIndex] = useState(0);
+  const highlightedProductId = new URLSearchParams(window.location.search).get('product');
 
   useEffect(() => {
     let active = true;
@@ -103,6 +111,24 @@ export function ProductCatalog() {
     pageIndex * PAGE_SIZE,
     (pageIndex + 1) * PAGE_SIZE,
   );
+
+  useEffect(() => {
+    if (!highlightedProductId || loading) return;
+    const product = products.find((item) => item.id === highlightedProductId);
+    if (!product) return;
+
+    setActiveCategory('all');
+    setSearchQuery('');
+    const index = products.findIndex((item) => item.id === highlightedProductId);
+    setPageIndex(Math.floor(index / PAGE_SIZE));
+
+    window.setTimeout(() => {
+      document.getElementById(`product-${highlightedProductId}`)?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
+    }, 100);
+  }, [highlightedProductId, loading, products]);
 
   return (
     <section className={`${CONTAINER_WRAP} py-8 pb-6 sm:py-12 sm:pb-8`} aria-label="Danh sách sản phẩm">
@@ -190,7 +216,11 @@ export function ProductCatalog() {
       ) : visibleProducts.length > 0 ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
           {visibleProducts.map((product) => (
-            <CatalogCard key={product.id} product={product} />
+            <CatalogCard
+              key={product.id}
+              product={product}
+              highlighted={product.id === highlightedProductId}
+            />
           ))}
         </div>
       ) : (

@@ -52,7 +52,7 @@ export function GoldPriceSection() {
         </table>
       </div>
 
-      <a href="#products" className={`${GOLD_BUTTON_CLASS} mt-5`}>
+      <a href="/products" className={`${GOLD_BUTTON_CLASS} mt-5`}>
         Xem trang sức <Icon name="arrow" />
       </a>
     </EditorialSection>

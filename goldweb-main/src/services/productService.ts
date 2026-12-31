@@ -35,7 +35,29 @@ const CATEGORY_MAP: Record<string, ProductCategorySlug> = {
 
 let cachedProducts: Product[] | null = null;
 let cacheTime = 0;
-const CACHE_TTL_MS = 30_000;
+let pendingProductsRequest: Promise<Product[]> | null = null;
+const CACHE_TTL_MS = 5 * 60_000;
+const PRODUCT_CACHE_KEY = 'kimthanh1:products:v1';
+
+function readPersistedProducts(): { products: Product[]; cacheTime: number } | null {
+  try {
+    const raw = localStorage.getItem(PRODUCT_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { products?: Product[]; cacheTime?: number };
+    if (!Array.isArray(parsed.products) || typeof parsed.cacheTime !== 'number') return null;
+    return { products: parsed.products, cacheTime: parsed.cacheTime };
+  } catch {
+    return null;
+  }
+}
+
+function persistProducts(products: Product[], time: number) {
+  try {
+    localStorage.setItem(PRODUCT_CACHE_KEY, JSON.stringify({ products, cacheTime: time }));
+  } catch {
+    // Storage có thể bị chặn; cache trong bộ nhớ vẫn hoạt động.
+  }
+}
 
 // function buildCloudinaryUrl(row: SheetProductRow): string | undefined {
 //   if (row.hinhAnh) return row.hinhAnh;
@@ -85,32 +107,52 @@ function mapSheetRowToProduct(row: SheetProductRow, index: number): Product {
 }
 
 async function fetchAllProducts(): Promise<Product[]> {
-  if (!GAS_URL) return MOCK_PRODUCTS;
+  if (!GAS_URL) return [];
 
-  if (cachedProducts && Date.now() - cacheTime < CACHE_TTL_MS) {
+  const now = Date.now();
+  if (cachedProducts && now - cacheTime < CACHE_TTL_MS) {
     return cachedProducts;
   }
 
-  const separator = GAS_URL.includes('?') ? '&' : '?';
-  const response = await fetch(`${GAS_URL}${separator}type=products&t=${Date.now()}`);
-  if (!response.ok) {
-    throw new Error('Không thể tải danh sách sản phẩm từ Google Sheet.');
+  const persisted = readPersistedProducts();
+  if (persisted && now - persisted.cacheTime < CACHE_TTL_MS) {
+    cachedProducts = persisted.products;
+    cacheTime = persisted.cacheTime;
+    return persisted.products;
   }
 
-  const result = (await response.json()) as {
-    ok: boolean;
-    products?: SheetProductRow[];
-    error?: string;
-  };
+  if (pendingProductsRequest) return pendingProductsRequest;
 
-  if (!result.ok) {
-    throw new Error(result.error || 'Lỗi đọc dữ liệu sản phẩm.');
-  }
+  pendingProductsRequest = (async () => {
+    const separator = GAS_URL.includes('?') ? '&' : '?';
+    const response = await fetch(`${GAS_URL}${separator}type=products`, {
+      cache: 'default',
+    });
+    if (!response.ok) {
+      throw new Error('Không thể tải danh sách sản phẩm từ Google Sheet.');
+    }
 
-  const mapped = (result.products ?? []).map(mapSheetRowToProduct);
-  cachedProducts = mapped.length > 0 ? mapped : MOCK_PRODUCTS;
-  cacheTime = Date.now();
-  return cachedProducts;
+    const result = (await response.json()) as {
+      ok: boolean;
+      products?: SheetProductRow[];
+      error?: string;
+    };
+
+    if (!result.ok) {
+      throw new Error(result.error || 'Lỗi đọc dữ liệu sản phẩm.');
+    }
+
+    const mapped = (result.products ?? []).map(mapSheetRowToProduct);
+    const time = Date.now();
+    cachedProducts = mapped;
+    cacheTime = time;
+    persistProducts(cachedProducts, time);
+    return cachedProducts;
+  })().finally(() => {
+    pendingProductsRequest = null;
+  });
+
+  return pendingProductsRequest;
 }
 
 export const productService = {
@@ -126,6 +168,6 @@ export const productService = {
   async searchProducts(keyword: string): Promise<Product[]> {
     if (!keyword.trim()) return [];
     const all = await fetchAllProducts();
-    return [...MOCK_DEALS, ...all].filter((product) => matchesProductSearch(product, keyword));
+    return all.filter((product) => matchesProductSearch(product, keyword));
   },
 };

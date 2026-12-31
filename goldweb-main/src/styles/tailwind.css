@@ -63,6 +63,29 @@
   box-shadow: 0 14px 32px #342a1614;
 }
 
+.home-fullpage-scroll {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-behavior: smooth;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.home-fullpage-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.home-fullpage-section {
+  min-height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  padding-block: 1rem;
+  transition: opacity 350ms ease-out;
+}
+
 @layer base {
   html {
     font-family: var(--font-sans);
@@ -92,6 +115,11 @@
       opacity: 1;
       transform: none;
       transition: none;
+    }
+
+    .home-fullpage-scroll {
+      scroll-behavior: auto;
+      scroll-snap-type: none;
     }
   }
 }

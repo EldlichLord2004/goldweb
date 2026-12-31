@@ -32,7 +32,7 @@ export function MainLayout({
       <main
         className={
           fitViewport
-            ? 'relative h-[calc(100dvh-166px-69px)] overflow-hidden xl:h-[calc(100dvh-62px-69px)]'
+            ? 'relative h-[calc(100dvh-176px)] overflow-hidden xl:h-[calc(100dvh-132px)]'
             : 'relative pb-28 sm:pb-24'
         }
       >

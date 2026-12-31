@@ -1,8 +1,52 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/common/Icon';
 import { productService } from '@/services/productService';
-import { formatVND } from '@/utils/format';
 import type { Product } from '@/types/product.types';
+
+type RouteMatch = {
+  label: string;
+  href: string;
+  keywords: string[];
+};
+
+const ROUTE_MATCHES: RouteMatch[] = [
+  {
+    label: 'Tin tức',
+    href: '/#news',
+    keywords: ['tin tuc', 'gia vang hom nay', 'gia vang', 'vang hom nay', 'gia'],
+  },
+  {
+    label: 'Liên hệ',
+    href: '/contact',
+    keywords: ['lien he', 'dia chi', 'hotline', 'so dien thoai', 'so'],
+  },
+  {
+    label: 'Tuyển dụng',
+    href: '/careers',
+    keywords: [
+      'tuyen dung',
+      'cong viec',
+      'nganh nghe',
+      'co hoi viec lam',
+      'viec lam',
+      'viec',
+    ],
+  },
+];
+
+function normalizeText(value: string) {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('vi')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function includesKeyword(query: string, keyword: string) {
+  const normalizedKeyword = normalizeText(keyword);
+  return query === normalizedKeyword || query.includes(normalizedKeyword);
+}
 
 export function ProductSearch({ onSelectProduct }: { onSelectProduct: (product: Product) => void }) {
   const [query, setQuery] = useState('');
@@ -24,7 +68,11 @@ export function ProductSearch({ onSelectProduct }: { onSelectProduct: (product: 
     };
   }, [query]);
 
-  const showResults = open && query.trim().length > 0;
+  const normalizedQuery = normalizeText(query);
+  const routeMatches = ROUTE_MATCHES.filter((route) =>
+    route.keywords.some((keyword) => includesKeyword(normalizedQuery, keyword)),
+  );
+  const showResults = open && normalizedQuery.length > 0;
 
   return (
     <form
@@ -32,6 +80,15 @@ export function ProductSearch({ onSelectProduct }: { onSelectProduct: (product: 
       className="relative min-w-0 flex-1 md:w-52 lg:w-64"
       onSubmit={(event) => {
         event.preventDefault();
+        if (routeMatches.length === 1) {
+          window.location.assign(routeMatches[0].href);
+          return;
+        }
+        if (normalizedQuery && matches.length === 1) {
+          window.location.assign(`/products?product=${encodeURIComponent(matches[0].id)}`);
+          setOpen(false);
+          return;
+        }
         setOpen(true);
         searchRef.current?.focus();
       }}
@@ -47,7 +104,7 @@ export function ProductSearch({ onSelectProduct }: { onSelectProduct: (product: 
       }}
     >
       <label className="sr-only" htmlFor="query">
-        Tìm kiếm sản phẩm
+        Tìm kiếm sản phẩm và danh mục
       </label>
       <div className="flex items-center gap-1 rounded-md border border-[#a79959] bg-[#202a28] pl-3">
         <input
@@ -60,7 +117,7 @@ export function ProductSearch({ onSelectProduct }: { onSelectProduct: (product: 
             setQuery(event.target.value);
             setOpen(true);
           }}
-          placeholder="Tìm sản phẩm…"
+          placeholder="Tìm sản phẩm hoặc danh mục…"
           aria-controls="product-search-results"
           className="min-h-11 min-w-0 flex-1 rounded-sm bg-transparent text-sm text-white placeholder:text-[#d9ded9]"
         />
@@ -79,10 +136,18 @@ export function ProductSearch({ onSelectProduct }: { onSelectProduct: (product: 
         className="absolute inset-x-0 top-full z-10 mt-2 max-h-64 overflow-auto rounded-lg border border-[#eeeae4] bg-white p-2 text-ink shadow-xl"
       >
         <p role="status" className="px-2 py-2 text-sm text-muted">
-          {matches.length
-            ? `Tìm thấy ${matches.length} sản phẩm`
-            : 'Không tìm thấy sản phẩm phù hợp.'}
+          {routeMatches.length > 0 && 'Kết quả danh mục'}
         </p>
+        {routeMatches.map((route) => (
+          <a
+            key={route.href}
+            href={route.href}
+            className="flex min-h-11 w-full items-center rounded px-2 text-left text-sm font-medium hover:bg-[#f4efe1]"
+            onClick={() => setOpen(false)}
+          >
+            {route.label}
+          </a>
+        ))}
         {matches.map((product) => (
           <button
             key={product.id}
@@ -90,13 +155,10 @@ export function ProductSearch({ onSelectProduct }: { onSelectProduct: (product: 
             className="flex min-h-11 w-full items-center justify-between gap-2 rounded px-2 text-left text-sm hover:bg-[#f4efe1]"
             onClick={() => {
               setOpen(false);
-              onSelectProduct(product);
+              window.location.assign(`/products?product=${encodeURIComponent(product.id)}`);
             }}
           >
             <span className="truncate">{product.title}</span>
-            <span className="shrink-0 font-semibold text-[#795700]">
-              {formatVND(product.price)}
-            </span>
           </button>
         ))}
       </div>
